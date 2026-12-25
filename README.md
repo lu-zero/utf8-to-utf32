@@ -35,7 +35,7 @@ Full tables, benchmark method, per-architecture notes and raw results are in
 
 ```toml
 [dependencies]
-utf8-to-utf32 = "0.2"
+utf8-to-utf32 = "0.3"
 ```
 
 ```rust
