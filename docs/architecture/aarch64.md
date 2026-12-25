@@ -234,11 +234,11 @@ flowchart TB
     cut["cut = last lead strictly before q<br/>(0 if none)"]:::teal
     pre["SIMD-decode the characters<br/>whose lead is below cut"]:::green
     one["scalar::run(i + cut, until i + cut + 1)<br/>exactly one character"]:::grey
-    fix["scalar::step: strict returns the error,<br/>lossy writes U+FFFD / raw C1"]:::grey
+    step["scalar::step: strict returns the error,<br/>lossy writes U+FFFD / raw C1"]:::grey
     str["scalar stretch of 32 &lt;&lt; streak bytes<br/>streak = min(streak + 1, 5)"]:::grey
     back(["back to the block loop"]):::teal
 
-    q --> cut --> pre --> one --> fix --> str --> back
+    q --> cut --> pre --> one --> step --> str --> back
 ```
 
 **Why every character before `cut` is valid.** The validator reports a problem

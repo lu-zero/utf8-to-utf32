@@ -117,7 +117,12 @@ pub(crate) unsafe fn run(
     Ok((i, o))
 }
 
-/// Resolve a decode error according to `mode`.
+/// Resolve a decode error according to `mode`: strict returns it, lossy
+/// modes write U+FFFD (or the raw C1 byte) and continue past the invalid
+/// subpart. Kept inline rather than an outlined cold helper: a call
+/// boundary here made the per-error cost depend on LLVM's register
+/// allocation around the call, which moved scalar throughput on
+/// error-dense input by ~20% between builds of identical source.
 #[inline(always)]
 pub(crate) unsafe fn step(
     r: Result<(usize, usize), Utf32Error>,
@@ -125,20 +130,10 @@ pub(crate) unsafe fn step(
     dst: *mut u32,
     mode: Mode,
 ) -> Result<(usize, usize), Utf32Error> {
-    match r {
-        Ok(x) => Ok(x),
-        Err(e) => fix(src, dst, e, mode),
-    }
-}
-
-#[cold]
-#[inline(never)]
-unsafe fn fix(
-    src: &[u8],
-    dst: *mut u32,
-    e: Utf32Error,
-    mode: Mode,
-) -> Result<(usize, usize), Utf32Error> {
+    let e = match r {
+        Ok(x) => return Ok(x),
+        Err(e) => e,
+    };
     if mode == Mode::Strict {
         return Err(e);
     }

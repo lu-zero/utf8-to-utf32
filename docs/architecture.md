@@ -141,7 +141,7 @@ Three rules hold for all of them:
 |---|---|
 | `decode_one` | Decodes one non-ASCII character. Returns the code point and length, or `Err(Some(n))` for an invalid subpart of `n` bytes, or `Err(None)` for a valid but truncated tail. The range checks after `E0`, `ED`, `F0` and `F4` live here. |
 | `run` | Decodes characters from `i` until `i >= until`, widening 8 ASCII bytes at a time. Stops with the exact error. |
-| `step` / `fix` | In strict mode returns the error. In lossy modes writes U+FFFD (or the raw C1 byte) and returns the position after the invalid subpart. |
+| `step` | Resolves a decode error: strict returns it, lossy modes write U+FFFD (or the raw C1 byte) and return the position after the invalid subpart. Inlined into its callers — an outlined helper here made the per-error cost depend on register allocation around the call. |
 | `finish` | The scalar tail loop used when a kernel runs out of blocks. |
 | `ascii_len` | Length of the leading ASCII run, used by the `Decoder`. |
 
