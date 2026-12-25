@@ -156,7 +156,8 @@ identical within 0.03 GB/s):
 | dirty (lossy) | 0.78 | 0.62 | 0.79x |
 
 **node v24.14.0 / V8** — external harness (`/tmp/wasm-harness`, not
-in-tree), TurboFan after warmup, ABBA alternation against
+in-tree) with its own input set (its emoji class is pure 4-byte, unlike the
+in-tree mixed input), TurboFan after warmup, ABBA alternation against
 `Level::Scalar`, best of 3 rounds:
 
 | class | scalar GB/s | wasm GB/s | ratio |
@@ -205,8 +206,16 @@ comparable with the other architecture pages.
   scalar-dominated as on the other kernels. Closing the gap means making
   the kernel's error path less scalar-dependent — a separate measured
   change.
-- **emoji (pure 4-byte input)** is the weakest clean class (1.10x on V8,
-  0.81x on wasmtime): `decode_wide` remains the heaviest path (three
-  output bytes per position plus four compaction groups). `decode_wide4`
-  recovered it from a 0.90x loss on V8.
-- Engine-specific results differ (wasmtime vs V8 above); JSC untested.
+- **emoji is the weakest clean class (0.81x on wasmtime)**: the in-tree bench
+  input is mixed ASCII + 4-byte (`"😀 ok 🎉 done 🚀 ".repeat(30000)`,
+  bench/src/main.rs:126), so every quarter takes the heavy `decode_wide` path
+  (three output bytes per position plus four compaction groups), `decode_wide4`
+  never runs, and 25% of blocks take the 61-byte boundary cut. The V8 figure
+  below comes from the external harness, whose emoji input is pure 4-byte and
+  exercises `decode_wide4` exclusively — different workloads, not one workload
+  on two engines. On that pure input `decode_wide4` had recovered a 0.90x loss
+  to 1.10x on V8.
+- Engine-specific results differ (wasmtime vs V8 above), but the two tables
+  come from different harnesses with different inputs (V8 emoji is pure
+  4-byte, in-tree emoji is mixed), so they are not a controlled engine
+  comparison; JSC untested.

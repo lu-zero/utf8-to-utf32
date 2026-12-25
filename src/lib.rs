@@ -14,7 +14,7 @@
 //! | `Avx512` | AVX-512 F, BW, VBMI, VBMI2 | 60-byte blocks, `vpcompressw`/`vpcompressd` (x86/x86_64) |
 //! | `Neon` | NEON | 64-byte blocks, `tbl` validation and compaction (aarch64) |
 //! | `Vsx` | VSX (nightly, `vsx` feature) | 64-byte blocks, `vec_perm` validation and compaction (POWER9) |
-//! | `Rvv` | RVV (nightly, `rvv` feature) | 32-byte blocks on VLEN=256, SEW=8 validation, SEW=32 compaction (riscv64) |
+//! | `Rvv` | RVV (nightly, `rvv` feature) | 32-byte blocks on VLEN=256, SEW=8 validation and compaction (riscv64) |
 //! | `Wasm` | SIMD128 (`+simd128` target feature) | 64-byte blocks, `swizzle` validation and compaction (wasm32) |
 //!
 //! With the `std` feature (default) the best level is detected at runtime and

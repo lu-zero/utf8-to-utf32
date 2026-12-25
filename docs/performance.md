@@ -173,9 +173,12 @@ Measured on the aarch64 AmpereOne host as a WASI 0.2 component under
 wasmtime 52.0.1 (rustc 1.101, `RUSTFLAGS="-C target-feature=+simd128"`,
 `--no-default-features`, so the simdutf C++ row is absent), 2026-12-25, on the
 tree after the scalar error-path inlining. Three runs identical within
-0.03 GB/s; the table is one of them. The same bench under node v24.14.0 / V8
-(external harness, ABBA best-of-3) agrees on ASCII, Latin, CJK and box, wins
-emoji (1.10x) where wasmtime loses it (0.81x), and also loses dirty (0.87x).
+0.03 GB/s; the table is one of them. A similar bench under node v24.14.0 / V8
+(external harness with its own inputs, ABBA best-of-3) agrees on ASCII, Latin,
+CJK and box and also loses dirty (0.87x). Its emoji class is pure 4-byte input,
+where the kernel wins (1.10x) through `decode_wide4`; the in-tree mixed emoji
+input loses on wasmtime (0.81x) — different workloads, not a controlled engine
+comparison.
 
 | GB/s | ascii | latin | cjk | box/mixed | emoji | dirty |
 |---|---|---|---|---|---|---|
