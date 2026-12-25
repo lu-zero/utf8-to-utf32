@@ -441,8 +441,21 @@ fn lossy_vec(kernel: Kernel, src: &[u8], out: &mut Vec<u32>, c1: bool) {
     unsafe { out.set_len(base + n) };
 }
 
+/// Bytes of a window decoded by the scalar loop at `streak`: none at 0, then
+/// `SCALAR_RUN` doubling per consecutive near-start failure. `next_piece`
+/// escalates the streak while the error lands inside `scalar_prefix(streak + 1)`.
+#[cfg(feature = "alloc")]
+#[inline]
+fn scalar_prefix(streak: u8) -> usize {
+    if streak == 0 {
+        0
+    } else {
+        Decoder::SCALAR_RUN << (streak - 1)
+    }
+}
+
 /// Decode one `Pieces` window: `kernel(win)`, except that after windows ending at an error
-/// (`streak > 0`) the first `SCALAR_RUN << (streak - 1)` bytes are decoded inline by the
+/// (`streak > 0`) the first `scalar_prefix(streak)` bytes are decoded inline by the
 /// scalar loop. Error-dense input then pays neither for a failing SIMD block nor for the
 /// kernel's error return on each short window. `scalar::run` stops on a character boundary
 /// and reads past its limit within `win`, so the result is exactly the one of `kernel(win)`.
@@ -455,11 +468,11 @@ unsafe fn decode_window(
     dst: *mut u32,
     streak: u8,
 ) -> Result<usize, Utf32Error> {
-    if streak == 0 {
+    let lim = scalar_prefix(streak).min(win.len());
+    if lim == 0 {
         return kernel(win, dst, STRICT);
     }
     // `run` stops on a char boundary at or after the limit and reads past it within `win`.
-    let lim = (Decoder::SCALAR_RUN << (streak - 1)).min(win.len());
     let (k, n) = scalar::run(win, 0, lim, dst, 0)?;
     if k >= win.len() {
         return Ok(n);
@@ -608,7 +621,7 @@ impl<'a> Pieces<'a> {
         let res = unsafe { decode_window(self.dec.kernel, win, sc.as_mut_ptr(), self.streak) };
         // Only an error close to the window start counts as error-dense input.
         self.streak = match res {
-            Err(ref e) if e.valid_up_to < Decoder::SCALAR_RUN << self.streak => {
+            Err(ref e) if e.valid_up_to < scalar_prefix(self.streak + 1) => {
                 (self.streak + 1).min(Decoder::ERR_STREAK_MAX)
             }
             _ => 0,
