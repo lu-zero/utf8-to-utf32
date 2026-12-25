@@ -8,7 +8,7 @@
 #![cfg_attr(not(feature = "alloc"), allow(dead_code))]
 
 use crate::scalar;
-use crate::Utf32Error;
+use crate::{Mode, Utf32Error};
 use core::arch::powerpc64::*;
 use core::mem::transmute;
 
@@ -351,7 +351,7 @@ unsafe fn decode_block(
 }
 
 #[target_feature(enable = "vsx,power9-vector")]
-unsafe fn vsx_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+unsafe fn vsx_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32Error> {
     let len = src.len();
     let p = src.as_ptr();
     let (mut i, mut o) = (0usize, 0usize);
@@ -475,7 +475,11 @@ unsafe fn vsx_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Er
     scalar::finish(src, i, dst, o, mode)
 }
 
-pub(crate) unsafe fn convert_vsx(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+pub(crate) unsafe fn convert_vsx(
+    src: &[u8],
+    dst: *mut u32,
+    mode: Mode,
+) -> Result<usize, Utf32Error> {
     vsx_impl(src, dst, mode)
 }
 

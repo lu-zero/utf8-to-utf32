@@ -14,14 +14,16 @@
 //! | `Avx512` | AVX-512 F, BW, VBMI, VBMI2 | 60-byte blocks, `vpcompressw`/`vpcompressd` (x86/x86_64) |
 //! | `Neon` | NEON | 64-byte blocks, `tbl` validation and compaction (aarch64) |
 //! | `Vsx` | VSX (nightly, `vsx` feature) | 64-byte blocks, `vec_perm` validation and compaction (POWER9) |
-//! | `Rvv` | RVV (nightly, `rvv` feature) | 32-byte blocks on VLEN=256, SEW=8 validation, SEW=32 compaction (riscv64) |
+//! | `Rvv` | RVV (nightly, `rvv` feature) | 32-byte blocks on VLEN=256, SEW=8 validation and compaction (riscv64) |
+//! | `Wasm` | SIMD128 (`+simd128` target feature) | 64-byte blocks, `swizzle` validation and compaction (wasm32) |
 //!
 //! With the `std` feature (default) the best level is detected at runtime and
 //! cached as a function pointer; the `UTF32_LEVEL` environment variable
-//! (`scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`) can force a level. Without
+//! (`scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`, `wasm`) can force a level. Without
 //! `std` the level is chosen from compile-time target features. `Vsx` needs a nightly
 //! toolchain and the `vsx` Cargo feature. `Rvv` needs a nightly toolchain, the `rvv`
-//! Cargo feature, the `V` ISA extension and VLEN=256.
+//! Cargo feature, the `V` ISA extension and VLEN=256. `Wasm` needs the `simd128`
+//! target feature at compile time; without it the level is unsupported.
 //!
 //! # Examples
 //!
@@ -85,6 +87,8 @@ mod powerpc64;
 #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
 mod riscv64;
 mod scalar;
+#[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+mod wasm32;
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 mod x86;
 
@@ -139,6 +143,8 @@ pub enum Level {
     Vsx = 6,
     /// RISC-V RVV, 256-bit (nightly + `rvv` feature, requires V).
     Rvv = 7,
+    /// wasm SIMD128, 128-bit (stable, `+simd128` target feature).
+    Wasm = 8,
 }
 
 #[cfg(all(any(target_arch = "x86", target_arch = "x86_64"), feature = "std"))]
@@ -164,7 +170,7 @@ macro_rules! has_ppc {
 
 impl Level {
     /// All levels, lowest first.
-    pub const ALL: [Level; 7] = [
+    pub const ALL: [Level; 8] = [
         Level::Scalar,
         Level::Sse41,
         Level::Avx2,
@@ -172,6 +178,7 @@ impl Level {
         Level::Neon,
         Level::Vsx,
         Level::Rvv,
+        Level::Wasm,
     ];
 
     /// Whether this level can run here (runtime detection with `std`,
@@ -191,6 +198,8 @@ impl Level {
             Level::Vsx => has_ppc!("power9", "power9-vector"),
             #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
             Level::Rvv => riscv64::supported(),
+            #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+            Level::Wasm => true,
             #[allow(unreachable_patterns)]
             _ => false,
         }
@@ -206,7 +215,7 @@ impl Level {
         Level::ALL.iter().copied().filter(|l| l.is_supported())
     }
 
-    /// Short name: `scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`.
+    /// Short name: `scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`, `wasm`.
     pub fn name(self) -> &'static str {
         match self {
             Level::Scalar => "scalar",
@@ -216,6 +225,7 @@ impl Level {
             Level::Neon => "neon",
             Level::Vsx => "vsx",
             Level::Rvv => "rvv",
+            Level::Wasm => "wasm",
         }
     }
 
@@ -250,6 +260,8 @@ impl Level {
             Level::Vsx => powerpc64::convert_vsx,
             #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
             Level::Rvv => riscv64::convert_rvv,
+            #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+            Level::Wasm => wasm32::convert_wasm,
             #[allow(unreachable_patterns)]
             _ => scalar::convert,
         }
@@ -271,17 +283,26 @@ impl Level {
             Level::Vsx => powerpc64::ascii_len_vsx,
             #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
             Level::Rvv => riscv64::ascii_len_rvv,
+            #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+            Level::Wasm => wasm32::ascii_len_wasm,
             #[allow(unreachable_patterns)]
             _ => scalar::ascii_len,
         }
     }
 }
 
+/// How a kernel resolves invalid input: `Strict` returns the error, `Lossy`
+/// replaces each maximal invalid subpart with U+FFFD, and `LossyC1` also
+/// passes a lone `0x80..=0x9F` byte through as its raw value.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Mode {
+    Strict,
+    Lossy,
+    LossyC1,
+}
+
 /// Safety: `dst` must be valid for writes of `src.len()` u32s.
-type Kernel = unsafe fn(&[u8], *mut u32, u8) -> Result<usize, Utf32Error>;
-pub(crate) const STRICT: u8 = 0;
-pub(crate) const LOSSY: u8 = 1;
-pub(crate) const LOSSY_C1: u8 = 2;
+type Kernel = unsafe fn(&[u8], *mut u32, Mode) -> Result<usize, Utf32Error>;
 #[cfg(feature = "alloc")]
 type AsciiLen = unsafe fn(&[u8]) -> usize;
 
@@ -336,7 +357,7 @@ pub fn utf8_to_utf32(src: &[u8], dst: &mut [MaybeUninit<u32>]) -> Result<usize, 
         "dst must be at least src.len() long"
     );
     // SAFETY: dst has room for src.len() u32s.
-    unsafe { active_kernel()(src, dst.as_mut_ptr() as *mut u32, STRICT) }
+    unsafe { active_kernel()(src, dst.as_mut_ptr() as *mut u32, Mode::Strict) }
 }
 
 /// [`utf8_to_utf32`] at an explicit level.
@@ -354,7 +375,7 @@ pub fn utf8_to_utf32_with(
         "dst must be at least src.len() long"
     );
     // SAFETY: dst has room for src.len() u32s; kernel() checks support.
-    unsafe { level.kernel()(src, dst.as_mut_ptr() as *mut u32, STRICT) }
+    unsafe { level.kernel()(src, dst.as_mut_ptr() as *mut u32, Mode::Strict) }
 }
 
 /// Lossy conversion into a slice, returning the number of code points written.
@@ -395,7 +416,7 @@ fn lossy_slice(kernel: Kernel, src: &[u8], dst: &mut [MaybeUninit<u32>], c1: boo
         dst.len() >= src.len(),
         "dst must be at least src.len() long"
     );
-    let mode = if c1 { LOSSY_C1 } else { LOSSY };
+    let mode = if c1 { Mode::LossyC1 } else { Mode::Lossy };
     // SAFETY: dst has room for src.len() u32s; lossy mode never fails.
     match unsafe { kernel(src, dst.as_mut_ptr() as *mut u32, mode) } {
         Ok(n) => n,
@@ -441,8 +462,21 @@ fn lossy_vec(kernel: Kernel, src: &[u8], out: &mut Vec<u32>, c1: bool) {
     unsafe { out.set_len(base + n) };
 }
 
+/// Bytes of a window decoded by the scalar loop at `streak`: none at 0, then
+/// `SCALAR_RUN` doubling per consecutive near-start failure. `next_piece`
+/// escalates the streak while the error lands inside `scalar_prefix(streak + 1)`.
+#[cfg(feature = "alloc")]
+#[inline]
+fn scalar_prefix(streak: u8) -> usize {
+    if streak == 0 {
+        0
+    } else {
+        Decoder::SCALAR_RUN << (streak - 1)
+    }
+}
+
 /// Decode one `Pieces` window: `kernel(win)`, except that after windows ending at an error
-/// (`streak > 0`) the first `SCALAR_RUN << (streak - 1)` bytes are decoded inline by the
+/// (`streak > 0`) the first `scalar_prefix(streak)` bytes are decoded inline by the
 /// scalar loop. Error-dense input then pays neither for a failing SIMD block nor for the
 /// kernel's error return on each short window. `scalar::run` stops on a character boundary
 /// and reads past its limit within `win`, so the result is exactly the one of `kernel(win)`.
@@ -455,16 +489,16 @@ unsafe fn decode_window(
     dst: *mut u32,
     streak: u8,
 ) -> Result<usize, Utf32Error> {
-    if streak == 0 {
-        return kernel(win, dst, STRICT);
+    let lim = scalar_prefix(streak).min(win.len());
+    if lim == 0 {
+        return kernel(win, dst, Mode::Strict);
     }
     // `run` stops on a char boundary at or after the limit and reads past it within `win`.
-    let lim = (Decoder::SCALAR_RUN << (streak - 1)).min(win.len());
     let (k, n) = scalar::run(win, 0, lim, dst, 0)?;
     if k >= win.len() {
         return Ok(n);
     }
-    match kernel(&win[k..], dst.add(n), STRICT) {
+    match kernel(&win[k..], dst.add(n), Mode::Strict) {
         Ok(m) => Ok(n + m),
         Err(e) => Err(Utf32Error {
             valid_up_to: e.valid_up_to + k,
@@ -563,8 +597,9 @@ pub struct Pieces<'a> {
     dec: &'a mut Decoder,
     src: &'a [u8],
     pos: usize,
-    /// Error found by the previous Wide decode: (position, error_len).
-    pending: Option<(usize, u8)>,
+    /// Length of the invalid subpart found by the previous Wide decode;
+    /// emitted as `Piece::Invalid` at the current position on the next call.
+    pending: Option<u8>,
     /// Consecutive windows that failed close to their start; while non-zero the start
     /// of the next window is decoded by the scalar code (errors cluster).
     streak: u8,
@@ -586,11 +621,9 @@ impl<'a> Pieces<'a> {
         if pos >= len {
             return None;
         }
-        if let Some((ep, n)) = self.pending.take() {
-            if ep == pos {
-                self.pos = pos + n as usize;
-                return Some(Piece::Invalid(&src[pos..pos + n as usize]));
-            }
+        if let Some(n) = self.pending.take() {
+            self.pos = pos + n as usize;
+            return Some(Piece::Invalid(&src[pos..pos + n as usize]));
         }
         let r = unsafe { (self.dec.ascii)(&src[pos..]) };
         if r >= Decoder::ASCII_MIN || pos + r == len {
@@ -609,7 +642,7 @@ impl<'a> Pieces<'a> {
         let res = unsafe { decode_window(self.dec.kernel, win, sc.as_mut_ptr(), self.streak) };
         // Only an error close to the window start counts as error-dense input.
         self.streak = match res {
-            Err(ref e) if e.valid_up_to < Decoder::SCALAR_RUN << self.streak => {
+            Err(ref e) if e.valid_up_to < scalar_prefix(self.streak + 1) => {
                 (self.streak + 1).min(Decoder::ERR_STREAK_MAX)
             }
             _ => 0,
@@ -623,7 +656,7 @@ impl<'a> Pieces<'a> {
             Err(e) if e.valid_up_to > 0 => {
                 unsafe { sc.set_len(e.written) };
                 self.pos = pos + e.valid_up_to;
-                self.pending = e.error_len.map(|n| (self.pos, n));
+                self.pending = e.error_len;
                 Some(Piece::Wide(&sc[..]))
             }
             Err(_) => {

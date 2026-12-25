@@ -26,6 +26,7 @@ ARCHES = [
     ("aarch64 / NEON", "bench/results/neon.md", "#8a7faf"),
     ("POWER9 / VSX", "bench/results/ppc64.md", "#3f8f6f"),
     ("Spacemit X60 / RVV", "bench/results/riscv.md", "#8f7f5f"),
+    ("wasm / SIMD128", "bench/results/wasm.md", "#5f8faf"),
 ]
 CLEAN_COMPETITORS = [
     ("simdutf", "simdutf C++ (strict)"),

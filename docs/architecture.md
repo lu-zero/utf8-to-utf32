@@ -7,6 +7,7 @@ chosen, what every kernel has to do, and where to look for each architecture.
 - [aarch64](architecture/aarch64.md): the NEON kernel.
 - [powerpc64](architecture/ppc64.md): the VSX kernel (nightly, `vsx` feature).
 - [riscv64](architecture/riscv.md): the RVV kernel (nightly, `rvv` feature).
+- [wasm32](architecture/wasm.md): the SIMD128 kernel (`+simd128` target feature).
 
 The diagrams use mermaid. Teal boxes are the main path, green boxes are
 decoding, and dashed grey boxes are fallbacks.
@@ -35,6 +36,7 @@ flowchart TB
         arm["aarch64.rs<br/>NEON"]:::green
         ppc["powerpc64.rs<br/>VSX"]:::green
         riscv["riscv64.rs<br/>RVV"]:::green
+        wasm["wasm32.rs<br/>SIMD128"]:::green
         sc["scalar.rs<br/>portable, exact errors"]:::grey
     end
 
@@ -45,30 +47,36 @@ flowchart TB
     disp --> arm
     disp --> ppc
     disp --> riscv
+    disp --> wasm
     disp --> sc
     x86 -. "tails, bad blocks" .-> sc
     arm -. "tails, bad blocks" .-> sc
     ppc -. "tails, bad blocks" .-> sc
     riscv -. "tails, bad blocks" .-> sc
+    wasm -. "tails, bad blocks" .-> sc
 ```
 
 Every public function ends up in one *kernel*, a function of this shape:
 
 ```rust
-type Kernel = unsafe fn(&[u8], *mut u32, u8) -> Result<usize, Utf32Error>;
+type Kernel = unsafe fn(&[u8], *mut u32, Mode) -> Result<usize, Utf32Error>;
 ```
 
-The third argument is the *mode*: `STRICT` returns the first error, `LOSSY`
-replaces each maximal invalid subpart with U+FFFD, and `LOSSY_C1` also lets a
-lone `0x80..=0x9F` byte through as its raw value. The mode only matters when
-an error is met, and errors are always resolved by the scalar code, so the
-SIMD kernels do not need to know about it beyond passing it on.
+The third argument is the *mode*: `Mode::Strict` returns the first error,
+`Mode::Lossy` replaces each maximal invalid subpart with U+FFFD, and
+`Mode::LossyC1` also lets a lone `0x80..=0x9F` byte through as its raw value.
+The mode only matters when an error is met, and errors are always resolved by
+the scalar code, so the SIMD kernels do not need to know about it beyond
+passing it on.
 
 ## Dispatch
 
 `Level` lists the implementations (`Scalar`, `Sse41`, `Avx2`, `Avx512`,
-`Neon`, `Vsx`, `Rvv`). `Level::is_supported` uses runtime detection with `std` and
-compile-time target features without it. `active_level()` picks the best
+`Neon`, `Vsx`, `Rvv`, `Wasm`). `Level::is_supported` uses runtime detection with `std` and
+compile-time target features without it (`Wasm` is compile-time only even with
+`std`: wasm has no runtime feature-detect macro, and the kernel module is
+cfg'd on `target_feature = "simd128"` so non-SIMD builds emit no SIMD code).
+`active_level()` picks the best
 supported level, or the one named by `UTF32_LEVEL`, and caches it. The kernel
 pointer is cached in an `AtomicPtr`, so the hot path is one relaxed load and
 one indirect call. The `*_with(Level, ..)` functions skip the cache and are
@@ -133,7 +141,7 @@ Three rules hold for all of them:
 |---|---|
 | `decode_one` | Decodes one non-ASCII character. Returns the code point and length, or `Err(Some(n))` for an invalid subpart of `n` bytes, or `Err(None)` for a valid but truncated tail. The range checks after `E0`, `ED`, `F0` and `F4` live here. |
 | `run` | Decodes characters from `i` until `i >= until`, widening 8 ASCII bytes at a time. Stops with the exact error. |
-| `step` / `fix` | In strict mode returns the error. In lossy modes writes U+FFFD (or the raw C1 byte) and returns the position after the invalid subpart. |
+| `step` | Resolves a decode error: strict returns it, lossy modes write U+FFFD (or the raw C1 byte) and return the position after the invalid subpart. Inlined into its callers — an outlined helper here made the per-error cost depend on register allocation around the call. |
 | `finish` | The scalar tail loop used when a kernel runs out of blocks. |
 | `ascii_len` | Length of the leading ASCII run, used by the `Decoder`. |
 

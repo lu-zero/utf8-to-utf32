@@ -234,11 +234,11 @@ flowchart TB
     cut["cut = last lead strictly before q<br/>(0 if none)"]:::teal
     pre["SIMD-decode the characters<br/>whose lead is below cut"]:::green
     one["scalar::run(i + cut, until i + cut + 1)<br/>exactly one character"]:::grey
-    fix["scalar::step: strict returns the error,<br/>lossy writes U+FFFD / raw C1"]:::grey
+    step["scalar::step: strict returns the error,<br/>lossy writes U+FFFD / raw C1"]:::grey
     str["scalar stretch of 32 &lt;&lt; streak bytes<br/>streak = min(streak + 1, 5)"]:::grey
     back(["back to the block loop"]):::teal
 
-    q --> cut --> pre --> one --> fix --> str --> back
+    q --> cut --> pre --> one --> step --> str --> back
 ```
 
 **Why every character before `cut` is valid.** The validator reports a problem
@@ -298,6 +298,7 @@ decoding replaced by a popcount) on the version before the last three tweaks:
 | `CNT8` instead of `count_ones` | Kept: 3 to 5%. |
 | Skip the second compaction store when the group has ≤ 4 characters | Kept: CJK 1.90 to about 2.0, others unchanged. |
 | `validate::<false>` for blocks below `0xE0` | Kept: Latin 1.87 to 2.17. |
+| ALU-only validation for blocks below `0xE0`, after rogue-unit's 1+2-byte tier: compares and boolean ops instead of the three `tbl` lookups (a continuation must follow a lead, `0xC0`/`0xC1` are overlong) | Rejected. Correctness held (conformance and exhaustive passed), but Latin went 2.15 to 2.11 GB/s and the lookup-path classes lost 2 to 4% to the changed layout (CJK 1.99 to 1.91, box 1.90 to 1.84, dirty 0.84 to 0.82; emoji gained 1%). utf32-bench, median of 7, base and patched binaries alternated on one pinned core (AmpereOne, CPU part 0xac4). The tier moves work from the `tbl` unit onto ALU pipes that decode already saturates, and validation is only about a quarter of kernel time. |
 | Specialize uniform 3-byte quarters, skipping the `m2`/`m3` selects | Rejected. Detecting them needed an extra `movemask64` over four vectors, which cost more than the selects it removed: CJK 1.97 to 1.83, and every other class was slower too. A class signal has to come from masks the validator already computes, as on x86. |
 | Length-pattern tables (12-bit lead pattern → shuffle, as in simdutf) | Not built. The decomposition above bounds the gain: it would replace the two-`tbl` compaction but not the arithmetic, estimated at 0 to 10% for a 64 KiB table, serial steps and shorter advances on 3-byte text. |
 | SVE2 `COMPACT` | Not tried: no hardware with SVE available for testing, and the SVE intrinsics are not stable in Rust. It is the closest analogue of AVX-512 `vpcompress`. |
@@ -305,9 +306,10 @@ decoding replaced by a popcount) on the version before the last three tweaks:
 ### Known weak spots
 
 - **Error-dense input** is a little slower than scalar (0.82 against 0.88).
-- **The `Decoder`** is much slower than scalar on such input (0.21 against
-  0.33): it asks the kernel for a window and gets back one error per call, so
-  every error costs a kernel entry. Fixing it would need the `Decoder` to
-  consume lossy output directly.
+- **The `Decoder`** on such input paid one kernel entry per error before
+  `c5f109c` (0.21 against scalar's 0.33). The inline scalar run in
+  `decode_window`, shared by all levels, raised both (0.38 neon, 0.46
+  scalar); it still trails the one-shot lossy path (0.82), and closing
+  that gap would need the `Decoder` to consume lossy output directly.
 - **4-byte text** (emoji) is 1.3 GB/s, about two thirds of the 3-byte rate, because
   `decode_wide` does a third byte and a 4-position compaction.

@@ -35,7 +35,7 @@ shortened by up to three when a character starts near the end of the region;
 character is decoded before its last byte has been validated. The rest goes to
 the scalar tail.
 
-1. A cheap SEW=8 `vmsgeu` + `vfirst.m` test detects an all-ASCII region.
+1. A cheap SEW=8 `vmsgtu.vx` + `vfirst.m` test detects an all-ASCII region.
 2. ASCII is widened to u32 in one `e32, m4` group.
 3. Otherwise validation runs at SEW=8 over **n** lanes and produces the first
    invalid position. Using `n` rather than `adv` here is essential: see below.
@@ -107,16 +107,16 @@ four 32-byte stack buffers. This is the `decode_block` helper in Rust, used only
 for the valid prefix before an error; the hot loop's 4-byte path no longer does
 this (see below).
 
-At SEW=32 with **LMUL=2** the second phase has two unrolled groups, each
-covering 16 bytes. Bytes from each buffer are widened with `vzext.vf4`,
+At SEW=32 with **LMUL=2** the second phase loops over up to two
+16-lane groups, each covering 16 bytes. Bytes from each buffer are widened with `vzext.vf4`,
 combined as `lo | hi << 8 | top << 16`, and compacted with `vcompress.vm` under
 a lead mask rebuilt from the widened `b0`. `vpopc.m` returns the character count
 and the destination pointer advances by four times that count. LMUL=2 gives 16
-u32 lanes at VLEN=256, so the two groups cover a 32-byte block. The lead mask is
+u32 lanes at VLEN=256, so up to two iterations cover a 32-byte block. The lead mask is
 the inverse of "continuation" (`b0 >= 0x80 && b0 < 0xC0`), ANDed with `idx < vl`
-and built from `vid.v`. The whole vector is stored; lanes past the count are
-overwritten by the next store, which is why `dst` must be at least `src.len()`
-long.
+and built from `vid.v`. Each store writes `vl = min(rem, 16)` lanes rather than the
+whole vector; lanes past the count are overwritten by the next store, which is
+why `dst` must be at least `src.len()` long.
 
 This replaced an earlier design that computed full u32 candidates four times
 (four SEW=32 iterations per block). The byte-domain form does that arithmetic
@@ -187,10 +187,17 @@ full validator (running it on every block had made ASCII 0.15 GB/s), and
 widening with `e32, m4` in one instruction group instead of an m1 loop. The
 source and destination must not share the `v0..=v3` register group: `v1`/`v2`
 traps with SIGILL, while the first version's `v4`/`v8` and the current
-global-asm `v16`/`v20` are safe. The ASCII path is VLA in `vl` and kept
-throughput on this machine, where a full register is already 32 bytes; the
-non-ASCII decode remains fixed to VLEN=256 by its register groups and the
+global-asm `v16`/`v20` are safe. The ASCII path sets `vl` from the block length, but the VLEN=256 gate and
+loop guard make that always 32, so the kernel as a whole is fixed-width; it
+kept throughput on this machine, where a full register is already 32 bytes.
+The non-ASCII decode remains fixed to VLEN=256 by its register groups and the
 error-prefix helper's 32-byte buffers.
+
+### Ideas that were evaluated
+
+| Idea | Outcome |
+|---|---|
+| ALU-only validation when no byte below `adv` is `>= 0xE0`, after rogue-unit's 1+2-byte tier (the NEON experiment in [aarch64.md](aarch64.md)): mask-register compares instead of the three `vrgather.vv` lookups, the class test doubling as the decode 3-byte test | Rejected. Correctness held on hardware (conformance 6/6, exhaustive 2/2), but Latin gained only 0.8% (0.194 to 0.196 GB/s) while every lookup-path class lost: CJK 0.196 to 0.191, box 0.188 to 0.185, emoji 0.193 to 0.179; ascii and dirty unchanged. utf32-bench, median of 7, base and patched binaries alternated on one pinned core of f3_4, 3-decimal print. `rvv_blocks` grew 250 to 270 instructions and 16 to 20 branches; on this in-order core the added taken branches cost more than the gathers saved. |
 
 ## Why the hot loop is `global_asm!`
 
@@ -223,8 +230,9 @@ for a bare `global_asm!` block. The tables are Rust statics referenced with
   LMUL=2 groups overlap easily (writing `vle8.v v9` after `vzext.vf4 v8` corrupts
   the `v8..=v9` widened value), and a real mistake here produces SIGILL or
   SIGBUS rather than a compile error.
-- **`vsetvli` state is not modelled by rustc.** Emitting `~{vtype}`/`~{vl}`
-  clobbers means LLVM assumes the state dies at each `asm!` boundary. Real RVV
+- **`vsetvli` state is not modelled by rustc.** No `asm!` block here emits `~{vtype}`/`~{vl}` clobbers and none sets
+  `preserves_flags` (all three use only `options(nostack)`), so LLVM assumes the
+  vector state dies at each `asm!` boundary anyway. Real RVV
   intrinsics with scalable vector types would let the kernel be ordinary Rust
   like NEON/VSX. Typed vector operands in inline assembly help with operand
   naming but do not model this state.

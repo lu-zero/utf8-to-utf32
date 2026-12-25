@@ -26,6 +26,8 @@ machine:
 x86 and POWER9 lead every class against the alternatives; NEON loses ASCII and
 CJK to simdutf C++ (the ASCII ordering is not stable across builds), and RVV
 matches simdutf's RVV backend on ASCII but loses the 2- to 4-byte classes.
+On wasmtime the SIMD128 kernel wins ASCII, CJK and box against scalar but
+loses emoji and dirty to it.
 Full tables, benchmark method, per-architecture notes and raw results are in
 [docs/performance.md](docs/performance.md), including the
 [comparison table](docs/performance.md#versus-other-implementations);
@@ -35,7 +37,7 @@ Full tables, benchmark method, per-architecture notes and raw results are in
 
 ```toml
 [dependencies]
-utf8-to-utf32 = "0.2"
+utf8-to-utf32 = "0.3"
 ```
 
 ```rust
@@ -65,7 +67,7 @@ while let Some(p) = pieces.next_piece() {
 }
 ```
 
-There are explicit-level variants (`*_with(Level, ..)`) for testing and benchmarking. With `std`, the `UTF32_LEVEL=scalar|sse4.1|avx2|avx512|neon|vsx` environment variable sets the default level.
+There are explicit-level variants (`*_with(Level, ..)`) for testing and benchmarking. With `std`, the `UTF32_LEVEL=scalar|sse4.1|avx2|avx512|neon|vsx|rvv|wasm` environment variable sets the default level.
 
 ## Features
 
@@ -92,6 +94,7 @@ There are explicit-level variants (`*_with(Level, ..)`) for testing and benchmar
 - [docs/architecture/aarch64.md](docs/architecture/aarch64.md): the NEON kernel, including measurements and ideas that were evaluated.
 - [docs/architecture/ppc64.md](docs/architecture/ppc64.md): the VSX kernel, its SWAR masks and the measured `Decoder` cost on error-dense input.
 - [docs/architecture/riscv.md](docs/architecture/riscv.md): the RVV kernel, its inline-asm design and the block contract.
+- [docs/architecture/wasm.md](docs/architecture/wasm.md): the SIMD128 kernel on wasm32, its platform constraints and the wasmtime/V8 measurements.
 
 ## Acknowledgements
 

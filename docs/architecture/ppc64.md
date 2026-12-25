@@ -95,13 +95,13 @@ subtracts when a byte is `>= 0xE0`), builds the lead mask with the SWAR
 multiply, decodes the valid prefix, and only then calls `scalar::run` to
 resolve one character. The scalar kernel goes straight to `decode_one`.
 
-This is the same tradeoff NEON makes on dirty input (0.21 against scalar's
-0.33 on its machine), not a VSX-specific bug.
+This is the same tradeoff NEON makes on dirty input (0.38 against scalar's
+0.46 on its machine), not a VSX-specific bug.
 
 The backoff in the error path does not help here. It runs only after
-`scalar::step` returns, and `step` returns the error immediately in `STRICT`
-mode, which is what the `Decoder` uses. It pays off in the lossy modes, where
-it lets SIMD skip a stretch after an isolated error.
+`scalar::step` returns, and `step` returns the error immediately in
+`Mode::Strict`, which is what the `Decoder` uses. It pays off in the lossy
+modes, where it lets SIMD skip a stretch after an isolated error.
 
 Two changes were considered and not made. Checking the first byte with
 `scalar::decode_one` before SIMD validation would skip this setup when the

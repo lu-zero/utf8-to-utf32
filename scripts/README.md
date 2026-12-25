@@ -49,6 +49,17 @@ for the bundled simdutf C++, otherwise its RVV backend is not compiled and the
 CXXFLAGS="-march=rv64gcv" cargo +nightly run --release -p utf32-bench --features utf8-to-utf32/rvv | grep '^|' > bench/results/riscv.md
 ```
 
+The wasm level runs the same bench as a WASI 0.2 component under wasmtime
+(`wasm32-unknown-unknown` has no clock for `Instant`). The simdutf C++ row is
+absent: its C++ dependency cannot cross-compile to wasm, so the bench builds
+with `--no-default-features`, which cfg-gates that row out:
+
+```sh
+RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-wasip2 -p utf32-bench --bin utf32-bench --no-default-features
+wasmtime run target/wasm32-wasip2/release/utf32-bench.wasm | grep '^|' > bench/results/wasm.md
+scripts/performance.py bench/results/wasm.md docs/performance-wasm.svg "wasm32 SIMD128 under wasmtime 52 on aarch64, median of 7."
+```
+
 The caption names the machine. It needs only Python 3. The colours are those
 of the winnow-args figures: teal titles, grey axes, green for this crate
 (darker for wider vectors), red for simdutf, blue-grey for `std`.

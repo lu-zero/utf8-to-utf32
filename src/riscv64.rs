@@ -18,7 +18,7 @@
 #![cfg_attr(not(feature = "alloc"), allow(dead_code))]
 
 use crate::scalar;
-use crate::Utf32Error;
+use crate::{Mode, Utf32Error};
 use core::arch::asm;
 
 const ERR_STRETCH: usize = 32;
@@ -480,15 +480,20 @@ extern "C" {
 }
 
 #[target_feature(enable = "v")]
-unsafe fn rvv_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+unsafe fn rvv_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32Error> {
     let p = src.as_ptr();
     let vlmax = vlen_bytes();
     let (mut i, mut o) = (0usize, 0usize);
     let mut streak = 0u32;
     loop {
+        let start = i;
         let first_bad = unsafe { rvv_blocks(p, dst, src.len(), vlmax, &mut i, &mut o) };
         if first_bad < 0 {
             return scalar::finish(src, i, dst, o, mode);
+        }
+        if i != start {
+            // Valid blocks ran since the last error: restart the streak.
+            streak = 0;
         }
         let pi = p.add(i);
         let mut cut = 0;
@@ -509,7 +514,11 @@ unsafe fn rvv_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Er
     }
 }
 
-pub(crate) unsafe fn convert_rvv(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+pub(crate) unsafe fn convert_rvv(
+    src: &[u8],
+    dst: *mut u32,
+    mode: Mode,
+) -> Result<usize, Utf32Error> {
     rvv_impl(src, dst, mode)
 }
 

@@ -6,6 +6,7 @@ use utf8_to_utf32::{Decoder, Level, Piece};
 
 type F = Box<dyn FnMut(&[u8]) -> usize>;
 
+#[cfg(feature = "simdutf")]
 fn sd(s: &[u8], out: &mut Vec<u32>) -> usize {
     out.clear();
     out.reserve(s.len());
@@ -72,6 +73,7 @@ fn rows(clean: bool) -> Vec<(String, F)> {
         }};
     }
     if clean {
+        #[cfg(feature = "simdutf")]
         vecrow!("simdutf C++ (strict)", sd);
         vecrow!("simdutf8 + chars", s8);
         vecrow!("std from_utf8 + chars", stdc);

@@ -25,6 +25,7 @@ ARCHES = [
     ("aarch64 / NEON", "bench/results/neon.md", "ours neon", "#8a7faf"),
     ("POWER9 / VSX", "bench/results/ppc64.md", "ours vsx", "#3f8f6f"),
     ("Spacemit X60 / RVV", "bench/results/riscv.md", "ours rvv", "#8f7f5f"),
+    ("wasm / SIMD128", "bench/results/wasm.md", "ours wasm", "#5f8faf"),
 ]
 
 
