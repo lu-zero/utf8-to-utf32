@@ -192,6 +192,12 @@ throughput on this machine, where a full register is already 32 bytes; the
 non-ASCII decode remains fixed to VLEN=256 by its register groups and the
 error-prefix helper's 32-byte buffers.
 
+### Ideas that were evaluated
+
+| Idea | Outcome |
+|---|---|
+| ALU-only validation when no byte below `adv` is `>= 0xE0`, after rogue-unit's 1+2-byte tier (the NEON experiment in [aarch64.md](aarch64.md)): mask-register compares instead of the three `vrgather.vv` lookups, the class test doubling as the decode 3-byte test | Rejected. Correctness held on hardware (conformance 6/6, exhaustive 2/2), but Latin gained only 0.8% (0.194 to 0.196 GB/s) while every lookup-path class lost: CJK 0.196 to 0.191, box 0.188 to 0.185, emoji 0.193 to 0.179; ascii and dirty unchanged. utf32-bench, median of 7, base and patched binaries alternated on one pinned core of f3_4, 3-decimal print. `rvv_blocks` grew 250 to 270 instructions and 16 to 20 branches; on this in-order core the added taken branches cost more than the gathers saved. |
+
 ## Why the hot loop is `global_asm!`
 
 The first implementation used separate `asm!` helpers per phase. That costs
