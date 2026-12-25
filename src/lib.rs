@@ -563,8 +563,9 @@ pub struct Pieces<'a> {
     dec: &'a mut Decoder,
     src: &'a [u8],
     pos: usize,
-    /// Error found by the previous Wide decode: (position, error_len).
-    pending: Option<(usize, u8)>,
+    /// Length of the invalid subpart found by the previous Wide decode;
+    /// emitted as `Piece::Invalid` at the current position on the next call.
+    pending: Option<u8>,
     /// Consecutive windows that failed close to their start; while non-zero the start
     /// of the next window is decoded by the scalar code (errors cluster).
     streak: u8,
@@ -586,11 +587,9 @@ impl<'a> Pieces<'a> {
         if pos >= len {
             return None;
         }
-        if let Some((ep, n)) = self.pending.take() {
-            if ep == pos {
-                self.pos = pos + n as usize;
-                return Some(Piece::Invalid(&src[pos..pos + n as usize]));
-            }
+        if let Some(n) = self.pending.take() {
+            self.pos = pos + n as usize;
+            return Some(Piece::Invalid(&src[pos..pos + n as usize]));
         }
         let r = unsafe { (self.dec.ascii)(&src[pos..]) };
         if r >= Decoder::ASCII_MIN || pos + r == len {
@@ -623,7 +622,7 @@ impl<'a> Pieces<'a> {
             Err(e) if e.valid_up_to > 0 => {
                 unsafe { sc.set_len(e.written) };
                 self.pos = pos + e.valid_up_to;
-                self.pending = e.error_len.map(|n| (self.pos, n));
+                self.pending = e.error_len;
                 Some(Piece::Wide(&sc[..]))
             }
             Err(_) => {
