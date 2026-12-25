@@ -277,11 +277,18 @@ impl Level {
     }
 }
 
+/// How a kernel resolves invalid input: `Strict` returns the error, `Lossy`
+/// replaces each maximal invalid subpart with U+FFFD, and `LossyC1` also
+/// passes a lone `0x80..=0x9F` byte through as its raw value.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Mode {
+    Strict,
+    Lossy,
+    LossyC1,
+}
+
 /// Safety: `dst` must be valid for writes of `src.len()` u32s.
-type Kernel = unsafe fn(&[u8], *mut u32, u8) -> Result<usize, Utf32Error>;
-pub(crate) const STRICT: u8 = 0;
-pub(crate) const LOSSY: u8 = 1;
-pub(crate) const LOSSY_C1: u8 = 2;
+type Kernel = unsafe fn(&[u8], *mut u32, Mode) -> Result<usize, Utf32Error>;
 #[cfg(feature = "alloc")]
 type AsciiLen = unsafe fn(&[u8]) -> usize;
 
@@ -336,7 +343,7 @@ pub fn utf8_to_utf32(src: &[u8], dst: &mut [MaybeUninit<u32>]) -> Result<usize, 
         "dst must be at least src.len() long"
     );
     // SAFETY: dst has room for src.len() u32s.
-    unsafe { active_kernel()(src, dst.as_mut_ptr() as *mut u32, STRICT) }
+    unsafe { active_kernel()(src, dst.as_mut_ptr() as *mut u32, Mode::Strict) }
 }
 
 /// [`utf8_to_utf32`] at an explicit level.
@@ -354,7 +361,7 @@ pub fn utf8_to_utf32_with(
         "dst must be at least src.len() long"
     );
     // SAFETY: dst has room for src.len() u32s; kernel() checks support.
-    unsafe { level.kernel()(src, dst.as_mut_ptr() as *mut u32, STRICT) }
+    unsafe { level.kernel()(src, dst.as_mut_ptr() as *mut u32, Mode::Strict) }
 }
 
 /// Lossy conversion into a slice, returning the number of code points written.
@@ -395,7 +402,7 @@ fn lossy_slice(kernel: Kernel, src: &[u8], dst: &mut [MaybeUninit<u32>], c1: boo
         dst.len() >= src.len(),
         "dst must be at least src.len() long"
     );
-    let mode = if c1 { LOSSY_C1 } else { LOSSY };
+    let mode = if c1 { Mode::LossyC1 } else { Mode::Lossy };
     // SAFETY: dst has room for src.len() u32s; lossy mode never fails.
     match unsafe { kernel(src, dst.as_mut_ptr() as *mut u32, mode) } {
         Ok(n) => n,
@@ -470,14 +477,14 @@ unsafe fn decode_window(
 ) -> Result<usize, Utf32Error> {
     let lim = scalar_prefix(streak).min(win.len());
     if lim == 0 {
-        return kernel(win, dst, STRICT);
+        return kernel(win, dst, Mode::Strict);
     }
     // `run` stops on a char boundary at or after the limit and reads past it within `win`.
     let (k, n) = scalar::run(win, 0, lim, dst, 0)?;
     if k >= win.len() {
         return Ok(n);
     }
-    match kernel(&win[k..], dst.add(n), STRICT) {
+    match kernel(&win[k..], dst.add(n), Mode::Strict) {
         Ok(m) => Ok(n + m),
         Err(e) => Err(Utf32Error {
             valid_up_to: e.valid_up_to + k,

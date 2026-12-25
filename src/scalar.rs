@@ -1,6 +1,6 @@
 //! Portable scalar decoder; exact std error semantics.
 
-use crate::Utf32Error;
+use crate::{Mode, Utf32Error};
 
 /// Decode one non-ASCII sequence starting at `i`.
 /// Ok((code point, length)) or Err(error_len) with `None` = truncated at end.
@@ -117,13 +117,13 @@ pub(crate) unsafe fn run(
     Ok((i, o))
 }
 
-/// Resolve a decode error according to `mode` (0 strict, 1 lossy, 2 lossy + raw C1).
+/// Resolve a decode error according to `mode`.
 #[inline(always)]
 pub(crate) unsafe fn step(
     r: Result<(usize, usize), Utf32Error>,
     src: &[u8],
     dst: *mut u32,
-    mode: u8,
+    mode: Mode,
 ) -> Result<(usize, usize), Utf32Error> {
     match r {
         Ok(x) => Ok(x),
@@ -137,9 +137,9 @@ unsafe fn fix(
     src: &[u8],
     dst: *mut u32,
     e: Utf32Error,
-    mode: u8,
+    mode: Mode,
 ) -> Result<(usize, usize), Utf32Error> {
-    if mode == crate::STRICT {
+    if mode == Mode::Strict {
         return Err(e);
     }
     let i = e.valid_up_to;
@@ -147,7 +147,7 @@ unsafe fn fix(
         None => (0xFFFD, src.len() - i),
         Some(n) => {
             let b = src[i];
-            if mode == crate::LOSSY_C1 && n == 1 && (0x80..=0x9F).contains(&b) {
+            if mode == Mode::LossyC1 && n == 1 && (0x80..=0x9F).contains(&b) {
                 (b as u32, 1)
             } else {
                 (0xFFFD, n as usize)
@@ -165,7 +165,7 @@ pub(crate) unsafe fn finish(
     mut i: usize,
     dst: *mut u32,
     mut o: usize,
-    mode: u8,
+    mode: Mode,
 ) -> Result<usize, Utf32Error> {
     while i < src.len() {
         (i, o) = step(run(src, i, src.len(), dst, o), src, dst, mode)?;
@@ -173,7 +173,7 @@ pub(crate) unsafe fn finish(
     Ok(o)
 }
 
-pub(crate) unsafe fn convert(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+pub(crate) unsafe fn convert(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32Error> {
     finish(src, 0, dst, 0, mode)
 }
 

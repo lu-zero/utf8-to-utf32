@@ -20,7 +20,7 @@
 #![cfg_attr(not(feature = "alloc"), allow(dead_code))]
 
 use crate::scalar;
-use crate::Utf32Error;
+use crate::{Mode, Utf32Error};
 use core::arch::aarch64::*;
 
 // ---- Keiser–Lemire validation tables -------------------------------------
@@ -350,7 +350,7 @@ unsafe fn decode_block(
 }
 
 #[target_feature(enable = "neon")]
-unsafe fn neon_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+unsafe fn neon_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32Error> {
     let len = src.len();
     let p = src.as_ptr();
     let (mut i, mut o) = (0usize, 0usize);
@@ -450,7 +450,7 @@ unsafe fn neon_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32E
 pub(crate) unsafe fn convert_neon(
     src: &[u8],
     dst: *mut u32,
-    mode: u8,
+    mode: Mode,
 ) -> Result<usize, Utf32Error> {
     neon_impl(src, dst, mode)
 }

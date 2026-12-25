@@ -21,7 +21,7 @@
 #![cfg_attr(not(feature = "alloc"), allow(dead_code))]
 
 use crate::scalar;
-use crate::Utf32Error;
+use crate::{Mode, Utf32Error};
 #[cfg(target_arch = "x86")]
 use core::arch::x86::*;
 #[cfg(target_arch = "x86_64")]
@@ -169,7 +169,7 @@ unsafe fn sse41_wide(p: *const u8, i: usize, dst: *mut u32, mut o: usize, leads:
 }
 
 #[target_feature(enable = "sse2,ssse3,sse4.1,popcnt")]
-unsafe fn sse41_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+unsafe fn sse41_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32Error> {
     let len = src.len();
     let p = src.as_ptr();
     let (mut i, mut o) = (0usize, 0usize);
@@ -328,7 +328,7 @@ unsafe fn sse41_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32
 pub(crate) unsafe fn convert_sse41(
     src: &[u8],
     dst: *mut u32,
-    mode: u8,
+    mode: Mode,
 ) -> Result<usize, Utf32Error> {
     sse41_impl(src, dst, mode)
 }
@@ -376,7 +376,7 @@ unsafe fn dec_avx2(v: __m256i) -> __m256i {
 }
 
 #[target_feature(enable = "avx2,popcnt")]
-unsafe fn avx2_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+unsafe fn avx2_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32Error> {
     let len = src.len();
     let p = src.as_ptr();
     let (mut i, mut o) = (0usize, 0usize);
@@ -576,7 +576,7 @@ unsafe fn avx2_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32E
 pub(crate) unsafe fn convert_avx2(
     src: &[u8],
     dst: *mut u32,
-    mode: u8,
+    mode: Mode,
 ) -> Result<usize, Utf32Error> {
     avx2_impl(src, dst, mode)
 }
@@ -625,7 +625,7 @@ unsafe fn dec_avx512(v: __m512i) -> __m512i {
 }
 
 #[target_feature(enable = "avx512f,avx512bw,avx512vbmi,avx512vbmi2,popcnt")]
-unsafe fn avx512_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf32Error> {
+unsafe fn avx512_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32Error> {
     let len = src.len();
     let p = src.as_ptr();
     let (mut i, mut o) = (0usize, 0usize);
@@ -811,7 +811,7 @@ unsafe fn avx512_impl(src: &[u8], dst: *mut u32, mode: u8) -> Result<usize, Utf3
 pub(crate) unsafe fn convert_avx512(
     src: &[u8],
     dst: *mut u32,
-    mode: u8,
+    mode: Mode,
 ) -> Result<usize, Utf32Error> {
     avx512_impl(src, dst, mode)
 }

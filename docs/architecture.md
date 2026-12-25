@@ -55,14 +55,15 @@ flowchart TB
 Every public function ends up in one *kernel*, a function of this shape:
 
 ```rust
-type Kernel = unsafe fn(&[u8], *mut u32, u8) -> Result<usize, Utf32Error>;
+type Kernel = unsafe fn(&[u8], *mut u32, Mode) -> Result<usize, Utf32Error>;
 ```
 
-The third argument is the *mode*: `STRICT` returns the first error, `LOSSY`
-replaces each maximal invalid subpart with U+FFFD, and `LOSSY_C1` also lets a
-lone `0x80..=0x9F` byte through as its raw value. The mode only matters when
-an error is met, and errors are always resolved by the scalar code, so the
-SIMD kernels do not need to know about it beyond passing it on.
+The third argument is the *mode*: `Mode::Strict` returns the first error,
+`Mode::Lossy` replaces each maximal invalid subpart with U+FFFD, and
+`Mode::LossyC1` also lets a lone `0x80..=0x9F` byte through as its raw value.
+The mode only matters when an error is met, and errors are always resolved by
+the scalar code, so the SIMD kernels do not need to know about it beyond
+passing it on.
 
 ## Dispatch
 
