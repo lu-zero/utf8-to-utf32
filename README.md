@@ -92,6 +92,7 @@ There are explicit-level variants (`*_with(Level, ..)`) for testing and benchmar
 - [docs/architecture/aarch64.md](docs/architecture/aarch64.md): the NEON kernel, including measurements and ideas that were evaluated.
 - [docs/architecture/ppc64.md](docs/architecture/ppc64.md): the VSX kernel, its SWAR masks and the measured `Decoder` cost on error-dense input.
 - [docs/architecture/riscv.md](docs/architecture/riscv.md): the RVV kernel, its inline-asm design and the block contract.
+- [docs/architecture/wasm.md](docs/architecture/wasm.md): the SIMD128 kernel on wasm32, its platform constraints and the wasmtime/V8 measurements.
 
 ## Acknowledgements
 
