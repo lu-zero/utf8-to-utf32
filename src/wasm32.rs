@@ -19,8 +19,9 @@
 //!
 //! Differences from NEON, all forced by the wasm instruction set: previous-byte
 //! vectors are const `shuffle`s of the two adjacent block vectors (no `vext`),
-//! the movemask is a single `i8x16.bitmask` (no `vpaddq` chain), horizontal
-//! maxima become bitmask tests (no horizontal max), zips are const `shuffle`s,
+//! the movemask is a single `i8x16.bitmask` (no `vpaddq` chain), block
+//! booleans are `any_true` over OR-ed compare masks (no horizontal max),
+//! zips are const `shuffle`s,
 //! and `vbslq` is `v128.bitselect`. Loads and stores are 1-aligned, so the
 //! unaligned decoder loads (`p+1`..`p+3`) are plain `v128_load`/`v128_store`.
 
@@ -392,14 +393,20 @@ unsafe fn decode_block(
             q += 1;
             continue;
         }
-        let m4 = i8x16_bitmask(u8x16_ge(a[q], splat(0xF0))) as u32;
-        if !has4 || m4 == 0 {
+        if !has4 {
+            // No 4-byte lead in the block, so none in this quarter either:
+            // skip the m4 bitmask entirely.
             o = decode_bmp(p.add(16 * q), a[q], m, dst, o);
-        } else if m & !m4 == 0 {
-            // Every lead in the quarter is a 4-byte lead.
-            o = decode_wide4(p.add(16 * q), a[q], m, dst, o);
         } else {
-            o = decode_wide(p.add(16 * q), a[q], m, dst, o);
+            let m4 = i8x16_bitmask(u8x16_ge(a[q], splat(0xF0))) as u32;
+            if m4 == 0 {
+                o = decode_bmp(p.add(16 * q), a[q], m, dst, o);
+            } else if m & !m4 == 0 {
+                // Every lead in the quarter is a 4-byte lead.
+                o = decode_wide4(p.add(16 * q), a[q], m, dst, o);
+            } else {
+                o = decode_wide(p.add(16 * q), a[q], m, dst, o);
+            }
         }
         q += 1;
     }
@@ -431,13 +438,10 @@ unsafe fn wasm_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf3
             v128_load(pi.add(32) as *const v128),
             v128_load(pi.add(48) as *const v128),
         ];
-        // Horizontal maxima become bitmask tests: any byte >= threshold.
-        let any80 = movemask64([
-            u8x16_ge(a[0], ge_80),
-            u8x16_ge(a[1], ge_80),
-            u8x16_ge(a[2], ge_80),
-            u8x16_ge(a[3], ge_80),
-        ]) != 0;
+        // Any byte >= 0x80 iff the OR of the block has the high bit set (0x80
+        // is the sign bit), so one compare + any_true replaces four bitmasks.
+        let or4 = v128_or(v128_or(a[0], a[1]), v128_or(a[2], a[3]));
+        let any80 = v128_any_true(u8x16_ge(or4, ge_80));
         if !any80 {
             store_ascii16(dst.add(o), a[0]);
             store_ascii16(dst.add(o + 16), a[1]);
@@ -448,12 +452,12 @@ unsafe fn wasm_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf3
             continue;
         }
 
-        let long = movemask64([
-            u8x16_ge(a[0], ge_e0),
-            u8x16_ge(a[1], ge_e0),
-            u8x16_ge(a[2], ge_e0),
-            u8x16_ge(a[3], ge_e0),
-        ]) != 0;
+        // The OR-trick is invalid above 0x80 (0x80|0x60 == 0xE0): OR the
+        // compare masks instead, then one any_true instead of four bitmasks.
+        let long = v128_any_true(v128_or(
+            v128_or(u8x16_ge(a[0], ge_e0), u8x16_ge(a[1], ge_e0)),
+            v128_or(u8x16_ge(a[2], ge_e0), u8x16_ge(a[3], ge_e0)),
+        ));
         let e = if !long {
             [
                 validate::<false>(z, a[0], &tables),
@@ -472,12 +476,10 @@ unsafe fn wasm_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf3
         let bad = v128_any_true(v128_or(v128_or(e[0], e[1]), v128_or(e[2], e[3])));
         let cs = |v: v128| i8x16_lt(v, c64);
         let leads = !movemask64([cs(a[0]), cs(a[1]), cs(a[2]), cs(a[3])]);
-        let has4 = movemask64([
-            u8x16_ge(a[0], ge_f0),
-            u8x16_ge(a[1], ge_f0),
-            u8x16_ge(a[2], ge_f0),
-            u8x16_ge(a[3], ge_f0),
-        ]) != 0;
+        let has4 = v128_any_true(v128_or(
+            v128_or(u8x16_ge(a[0], ge_f0), u8x16_ge(a[1], ge_f0)),
+            v128_or(u8x16_ge(a[2], ge_f0), u8x16_ge(a[3], ge_f0)),
+        ));
 
         if bad {
             let nz = |v: v128| u8x16_gt(v, z);

@@ -23,7 +23,7 @@ flowchart TB
     classDef grey fill:#8a8a8a14,stroke:#8a8a8a,stroke-width:1.5px,stroke-dasharray:5 3,color:#8a8a8a
 
     load["load 4 × 16 B (1-aligned v128.load)"]:::teal
-    mx["any byte >= 0x80 / 0xE0 / 0xF0?<br/>(bitmask tests, no horizontal max)"]:::teal
+    mx["any byte >= 0x80 / 0xE0 / 0xF0?<br/>(any_true over OR-ed compares, no horizontal max)"]:::teal
     asc{"all ASCII?"}:::teal
     widen["widen 64 bytes to u32<br/>(extend_low/high_u8x16 + _u16x8)"]:::green
     val["validate each 16 B vector<br/>(Keiser–Lemire, 3 swizzle lookups)"]:::teal
@@ -71,7 +71,7 @@ against the stdarch sources and empirically on node):
   `i8x16_swizzle` (indices >= 16 give 0, same as `tbl`), `vextq_u8` → const
   `i8x16_shuffle` of the two adjacent vectors, the `vpaddq` movemask chain →
   one `i8x16_bitmask` (returns `u16`; four of them combine into the u64 lead
-  mask), `vmaxvq_u8` → bitmask tests (`u8x16_ge` + `bitmask != 0`), `vbslq_u8`
+  mask), `vmaxvq_u8` → `v128_any_true` over OR-ed `u8x16_ge` compares, `vbslq_u8`
   → `v128_bitselect(x, y, mask)`, `vzip1/2q_u8/u16` → const `i8x16_shuffle`
   index lists, `vqsubq_u8` → `u8x16_sub_sat`, `vmovl` →
   `i16x8_extend_low/high_u8x16` + `i32x4_extend_low/high_u16x8`.
@@ -91,8 +91,8 @@ combined with AND. The previous-byte vectors `p1`/`p2`/`p3` replace
 lane `i` of `p1` is byte `i-1` of `a`, lane 0 being the last byte of `prev`.
 The `LONG` term (continuation required by a 3/4-byte lead two or three bytes
 back) uses `u8x16_sub_sat` against `0x60`/`0x70`, OR, AND `0x80`, XOR with the
-lookup result — and is skipped entirely (`validate::<false>`) when a bitmask
-test shows no byte >= 0xE0 in the block.
+lookup result — and is skipped entirely (`validate::<false>`) when an
+`any_true` test shows no byte >= 0xE0 in the block.
 
 ## The lead mask
 
