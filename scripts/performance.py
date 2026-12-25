@@ -21,6 +21,7 @@ SERIES = [
     ("neon", "ours neon", "#5faf5f"),
     ("vsx", "ours vsx", "#3f8f6f"),
     ("rvv", "ours rvv", "#8f7f5f"),
+    ("wasm", "ours wasm", "#5f8faf"),
 ]
 TITLES = {
     "ascii": "ASCII",

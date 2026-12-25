@@ -138,19 +138,40 @@ out and the wildcard arms return the scalar functions.
 
 ## Measured behaviour
 
-Measured with an **external harness** (`/tmp/wasm-harness`, not in-tree)
-running on **node v24.14.0 / V8** (TurboFan after warmup) on the AmpereOne
-aarch64 host: 1 MB inputs, ABBA alternation against `Level::Scalar`, best of
-3 rounds. Ratios were stable across three runs to within a few percent.
+Two runtimes on the AmpereOne aarch64 host, both measured on the tree
+after the scalar error-path inlining, which made scalar itself much
+faster on wasm.
+
+**wasmtime 52.0.1** — the in-tree `utf32-bench` as a WASI 0.2 component
+(`bench/results/wasm.md`, median of 7 over ~1 MB inputs, three runs
+identical within 0.03 GB/s):
 
 | class | scalar GB/s | wasm GB/s | ratio |
 |---|---|---|---|
-| ASCII | 1.94 | 4.52 | 2.33x |
-| Latin (2-byte) | 0.68 | 1.07 | 1.58x |
-| CJK (3-byte) | 0.64 | 0.98 | 1.53x |
-| box drawing and ASCII | 0.58 | 0.94 | 1.63x |
-| emoji (4-byte) | 0.75 | 0.82 | 1.10x |
-| dirty (lossy) | 0.48 | 0.55 | 1.16x |
+| ASCII | 2.26 | 4.54 | 2.01x |
+| Latin (2-byte) | 0.80 | 0.84 | 1.05x |
+| CJK (3-byte) | 0.61 | 0.82 | 1.34x |
+| box drawing and ASCII | 0.68 | 0.80 | 1.18x |
+| emoji (4-byte) | 0.70 | 0.57 | 0.81x |
+| dirty (lossy) | 0.78 | 0.62 | 0.79x |
+
+**node v24.14.0 / V8** — external harness (`/tmp/wasm-harness`, not
+in-tree), TurboFan after warmup, ABBA alternation against
+`Level::Scalar`, best of 3 rounds:
+
+| class | scalar GB/s | wasm GB/s | ratio |
+|---|---|---|---|
+| ASCII | 1.94 | 4.37 | 2.25x |
+| Latin (2-byte) | 0.62 | 1.07 | 1.73x |
+| CJK (3-byte) | 0.64 | 0.97 | 1.52x |
+| box drawing and ASCII | 0.57 | 0.95 | 1.66x |
+| emoji (4-byte) | 0.75 | 0.83 | 1.10x |
+| dirty (lossy) | 0.74 | 0.65 | 0.87x |
+
+The inlining raised scalar lossy dirty from 0.44 to 0.78 GB/s under
+wasmtime and from 0.48 to 0.74 GB/s on V8, so the kernel's margin over
+scalar shrank on both runtimes: wasmtime now loses emoji and dirty to
+scalar, V8 loses dirty.
 
 Correctness on wasm: **0 mismatches** over the ported in-tree suite —
 20,000-iteration random fuzz, block-boundary sweeps, error runs, exhaustive
@@ -159,12 +180,13 @@ and sampled 4-byte leads — with strict results checked against
 `core::str::from_utf8` (including `valid_up_to`/`error_len`/`written`) and
 lossy results against `utf8_chunks` and `String::from_utf8_lossy`. Bench
 checksums are identical between the scalar and wasm levels on every class.
+Re-verified after the scalar error-path inlining, still 0 mismatches.
 
-Caveats: measurements are **V8-only** (other engines such as JSC or wasmtime
-are untested), come from an external harness rather than the in-tree
-`utf32-bench` (which cannot run on `wasm32-unknown-unknown` —
-`std::time::Instant` has no clock there), and absolute GB/s are not
+Caveats: JSC and other engines remain untested, the V8 numbers come from an
+external harness rather than the in-tree bench, and absolute GB/s are not
 comparable with the other architecture pages.
+
+![GB/s by implementation and input type on wasm32 under wasmtime](../performance-wasm.svg)
 
 ### Ideas that were evaluated
 
@@ -172,13 +194,19 @@ comparable with the other architecture pages.
 |---|---|
 | `decode_wide4`: skip 2/3-byte arithmetic and class selects in quarters whose leads are all 4-byte | Kept: emoji went from 0.90x (a loss) to 1.10x on V8; conformance stayed at 0 mismatches. |
 | Runtime SIMD detection at dispatch | Not possible: rustc 1.101 has no wasm feature-detect macro; detection is compile-time `cfg!(target_feature = "simd128")` only. |
-| In-tree wasm tests via `wasm-bindgen-test` | Not attempted: an external node harness was used instead; adding the dev-dependency is a separate decision. |
+| In-tree wasm bench via wasmtime | Kept: the bench builds for `wasm32-wasip2` with `--no-default-features` (the simdutf C++ row is cfg-gated out, its C++ cannot cross-compile) and runs as a WASI 0.2 component; `bench/results/wasm.md`. |
+| In-tree wasm tests via `wasm-bindgen-test` | Not attempted: conformance runs through the external node harness; adding the dev-dependency is a separate decision. |
 
 ### Known weak spots
 
-- **emoji (pure 4-byte input)** is the weakest class at ≈1.1x: `decode_wide`
-  remains the heaviest path (three output bytes per position plus four
-  compaction groups). `decode_wide4` recovered it from a 0.90x loss.
-- **dirty input** wins only ≈1.16x: the error path is scalar-dominated, as on
-  the other kernels.
-- All measurements are V8-only; engine-specific results may differ.
+- **emoji and dirty lose to scalar on wasmtime** (0.81x, 0.79x) and dirty
+  loses on V8 (0.87x): the scalar error-path inlining made scalar itself
+  much faster on wasm runtimes, and the kernel's error path is
+  scalar-dominated as on the other kernels. Closing the gap means making
+  the kernel's error path less scalar-dependent — a separate measured
+  change.
+- **emoji (pure 4-byte input)** is the weakest clean class (1.10x on V8,
+  0.81x on wasmtime): `decode_wide` remains the heaviest path (three
+  output bytes per position plus four compaction groups). `decode_wide4`
+  recovered it from a 0.90x loss on V8.
+- Engine-specific results differ (wasmtime vs V8 above); JSC untested.

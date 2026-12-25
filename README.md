@@ -26,6 +26,8 @@ machine:
 x86 and POWER9 lead every class against the alternatives; NEON loses ASCII and
 CJK to simdutf C++ (the ASCII ordering is not stable across builds), and RVV
 matches simdutf's RVV backend on ASCII but loses the 2- to 4-byte classes.
+On wasmtime the SIMD128 kernel wins ASCII, CJK and box against scalar but
+loses emoji and dirty to it.
 Full tables, benchmark method, per-architecture notes and raw results are in
 [docs/performance.md](docs/performance.md), including the
 [comparison table](docs/performance.md#versus-other-implementations);
