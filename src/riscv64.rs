@@ -486,9 +486,14 @@ unsafe fn rvv_impl(src: &[u8], dst: *mut u32, mode: Mode) -> Result<usize, Utf32
     let (mut i, mut o) = (0usize, 0usize);
     let mut streak = 0u32;
     loop {
+        let start = i;
         let first_bad = unsafe { rvv_blocks(p, dst, src.len(), vlmax, &mut i, &mut o) };
         if first_bad < 0 {
             return scalar::finish(src, i, dst, o, mode);
+        }
+        if i != start {
+            // Valid blocks ran since the last error: restart the streak.
+            streak = 0;
         }
         let pi = p.add(i);
         let mut cut = 0;
