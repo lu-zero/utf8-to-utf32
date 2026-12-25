@@ -7,6 +7,7 @@ chosen, what every kernel has to do, and where to look for each architecture.
 - [aarch64](architecture/aarch64.md): the NEON kernel.
 - [powerpc64](architecture/ppc64.md): the VSX kernel (nightly, `vsx` feature).
 - [riscv64](architecture/riscv.md): the RVV kernel (nightly, `rvv` feature).
+- [wasm32](architecture/wasm.md): the SIMD128 kernel (`+simd128` target feature).
 
 The diagrams use mermaid. Teal boxes are the main path, green boxes are
 decoding, and dashed grey boxes are fallbacks.
@@ -35,6 +36,7 @@ flowchart TB
         arm["aarch64.rs<br/>NEON"]:::green
         ppc["powerpc64.rs<br/>VSX"]:::green
         riscv["riscv64.rs<br/>RVV"]:::green
+        wasm["wasm32.rs<br/>SIMD128"]:::green
         sc["scalar.rs<br/>portable, exact errors"]:::grey
     end
 
@@ -45,11 +47,13 @@ flowchart TB
     disp --> arm
     disp --> ppc
     disp --> riscv
+    disp --> wasm
     disp --> sc
     x86 -. "tails, bad blocks" .-> sc
     arm -. "tails, bad blocks" .-> sc
     ppc -. "tails, bad blocks" .-> sc
     riscv -. "tails, bad blocks" .-> sc
+    wasm -. "tails, bad blocks" .-> sc
 ```
 
 Every public function ends up in one *kernel*, a function of this shape:
@@ -68,8 +72,11 @@ passing it on.
 ## Dispatch
 
 `Level` lists the implementations (`Scalar`, `Sse41`, `Avx2`, `Avx512`,
-`Neon`, `Vsx`, `Rvv`). `Level::is_supported` uses runtime detection with `std` and
-compile-time target features without it. `active_level()` picks the best
+`Neon`, `Vsx`, `Rvv`, `Wasm`). `Level::is_supported` uses runtime detection with `std` and
+compile-time target features without it (`Wasm` is compile-time only even with
+`std`: wasm has no runtime feature-detect macro, and the kernel module is
+cfg'd on `target_feature = "simd128"` so non-SIMD builds emit no SIMD code).
+`active_level()` picks the best
 supported level, or the one named by `UTF32_LEVEL`, and caches it. The kernel
 pointer is cached in an `AtomicPtr`, so the hot path is one relaxed load and
 one indirect call. The `*_with(Level, ..)` functions skip the cache and are

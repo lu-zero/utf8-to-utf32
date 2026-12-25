@@ -15,13 +15,15 @@
 //! | `Neon` | NEON | 64-byte blocks, `tbl` validation and compaction (aarch64) |
 //! | `Vsx` | VSX (nightly, `vsx` feature) | 64-byte blocks, `vec_perm` validation and compaction (POWER9) |
 //! | `Rvv` | RVV (nightly, `rvv` feature) | 32-byte blocks on VLEN=256, SEW=8 validation, SEW=32 compaction (riscv64) |
+//! | `Wasm` | SIMD128 (`+simd128` target feature) | 64-byte blocks, `swizzle` validation and compaction (wasm32) |
 //!
 //! With the `std` feature (default) the best level is detected at runtime and
 //! cached as a function pointer; the `UTF32_LEVEL` environment variable
-//! (`scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`) can force a level. Without
+//! (`scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`, `wasm`) can force a level. Without
 //! `std` the level is chosen from compile-time target features. `Vsx` needs a nightly
 //! toolchain and the `vsx` Cargo feature. `Rvv` needs a nightly toolchain, the `rvv`
-//! Cargo feature, the `V` ISA extension and VLEN=256.
+//! Cargo feature, the `V` ISA extension and VLEN=256. `Wasm` needs the `simd128`
+//! target feature at compile time; without it the level is unsupported.
 //!
 //! # Examples
 //!
@@ -85,6 +87,8 @@ mod powerpc64;
 #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
 mod riscv64;
 mod scalar;
+#[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+mod wasm32;
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 mod x86;
 
@@ -139,6 +143,8 @@ pub enum Level {
     Vsx = 6,
     /// RISC-V RVV, 256-bit (nightly + `rvv` feature, requires V).
     Rvv = 7,
+    /// wasm SIMD128, 128-bit (stable, `+simd128` target feature).
+    Wasm = 8,
 }
 
 #[cfg(all(any(target_arch = "x86", target_arch = "x86_64"), feature = "std"))]
@@ -164,7 +170,7 @@ macro_rules! has_ppc {
 
 impl Level {
     /// All levels, lowest first.
-    pub const ALL: [Level; 7] = [
+    pub const ALL: [Level; 8] = [
         Level::Scalar,
         Level::Sse41,
         Level::Avx2,
@@ -172,6 +178,7 @@ impl Level {
         Level::Neon,
         Level::Vsx,
         Level::Rvv,
+        Level::Wasm,
     ];
 
     /// Whether this level can run here (runtime detection with `std`,
@@ -191,6 +198,8 @@ impl Level {
             Level::Vsx => has_ppc!("power9", "power9-vector"),
             #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
             Level::Rvv => riscv64::supported(),
+            #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+            Level::Wasm => true,
             #[allow(unreachable_patterns)]
             _ => false,
         }
@@ -206,7 +215,7 @@ impl Level {
         Level::ALL.iter().copied().filter(|l| l.is_supported())
     }
 
-    /// Short name: `scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`.
+    /// Short name: `scalar`, `sse4.1`, `avx2`, `avx512`, `neon`, `vsx`, `rvv`, `wasm`.
     pub fn name(self) -> &'static str {
         match self {
             Level::Scalar => "scalar",
@@ -216,6 +225,7 @@ impl Level {
             Level::Neon => "neon",
             Level::Vsx => "vsx",
             Level::Rvv => "rvv",
+            Level::Wasm => "wasm",
         }
     }
 
@@ -250,6 +260,8 @@ impl Level {
             Level::Vsx => powerpc64::convert_vsx,
             #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
             Level::Rvv => riscv64::convert_rvv,
+            #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+            Level::Wasm => wasm32::convert_wasm,
             #[allow(unreachable_patterns)]
             _ => scalar::convert,
         }
@@ -271,6 +283,8 @@ impl Level {
             Level::Vsx => powerpc64::ascii_len_vsx,
             #[cfg(all(target_arch = "riscv64", feature = "rvv"))]
             Level::Rvv => riscv64::ascii_len_rvv,
+            #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+            Level::Wasm => wasm32::ascii_len_wasm,
             #[allow(unreachable_patterns)]
             _ => scalar::ascii_len,
         }
