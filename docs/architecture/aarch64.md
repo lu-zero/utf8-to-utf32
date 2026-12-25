@@ -306,9 +306,10 @@ decoding replaced by a popcount) on the version before the last three tweaks:
 ### Known weak spots
 
 - **Error-dense input** is a little slower than scalar (0.82 against 0.88).
-- **The `Decoder`** is much slower than scalar on such input (0.21 against
-  0.33): it asks the kernel for a window and gets back one error per call, so
-  every error costs a kernel entry. Fixing it would need the `Decoder` to
-  consume lossy output directly.
+- **The `Decoder`** on such input paid one kernel entry per error before
+  `c5f109c` (0.21 against scalar's 0.33). The inline scalar run in
+  `decode_window`, shared by all levels, raised both (0.38 neon, 0.46
+  scalar); it still trails the one-shot lossy path (0.82), and closing
+  that gap would need the `Decoder` to consume lossy output directly.
 - **4-byte text** (emoji) is 1.3 GB/s, about two thirds of the 3-byte rate, because
   `decode_wide` does a third byte and a 4-position compaction.
