@@ -353,7 +353,7 @@ Ldecode_3byte:
     vcompress.vm v16, v8, v0
     vcompress.vm v17, v9, v0
     vcompress.vm v18, v10, v0
-    vsetvli zero, t5, e8, m1, ta, ma
+    vsetvli zero, t5, e8, m1, ta, mu
     li a6, 0x3F
     vand.vx v17, v17, a6
     vand.vx v18, v18, a6
