@@ -141,10 +141,13 @@ subject`.
 - **`dst` is at least `src.len()` long.** Stores are wider than the output and
   run past `o`. That bound is part of the public contract, not an
   implementation detail to relax.
-- **NEON validates with lookup tables in 64-byte blocks; x86 validates with
-  bitmasks.** They are different designs on purpose: NEON has no `movemask`
-  and no compress instruction. Do not port one to the other without a
-  measurement.
+- **NEON, VSX, wasm32, RVV and the AVX-512 validator use Keiser–Lemire lookup
+  tables; the x86 conversion kernels and SSE4.1/AVX2 validators use bitmasks.**
+  They are different designs on purpose: NEON has no `movemask` and no
+  compress instruction, while AVX-512 VBMI has `vpermb`/`vpermt2b`. The
+  AVX-512 validator moved from bitmasks after the lookup design measured
+  2.5–3.9x faster on multi-byte text (`docs/architecture/x86.md`). Do not
+  port one to the other without a measurement.
 - **`mask::PREFIX` is `false`.** The x86 kernels hand a failing block to
   scalar. Turning it on is a measured change, not a cleanup.
 - **Not built, on purpose:** the 12-byte length-pattern tables for NEON (the

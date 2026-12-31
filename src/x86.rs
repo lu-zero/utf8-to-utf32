@@ -1,4 +1,6 @@
-//! x86 / x86_64 SIMD kernels. All share the same scheme:
+//! x86 / x86_64 SIMD kernels. The conversion kernels and the SSE4.1/AVX2
+//! validators share the bitmask scheme below; the AVX-512 validator uses
+//! Keiser–Lemire lookup tables instead (see `docs/architecture/x86.md`).
 //!
 //! 1. ASCII fast path: if the next bytes have no high bit, widen them
 //!    (`pmovzxbd`) straight to u32.
@@ -954,54 +956,206 @@ pub(crate) unsafe fn convert_avx512(
     avx512_impl(src, dst, mode)
 }
 
-/// Safety: all vector loads stay within `src`.
+// ---- AVX-512 validator: Keiser–Lemire lookup tables ----
+
+const TOO_SHORT: u8 = 1 << 0;
+const TOO_LONG: u8 = 1 << 1;
+const OVERLONG_3: u8 = 1 << 2;
+const TOO_LARGE: u8 = 1 << 3;
+const SURROGATE: u8 = 1 << 4;
+const OVERLONG_2: u8 = 1 << 5;
+const TOO_LARGE_1000: u8 = 1 << 6;
+const OVERLONG_4: u8 = 1 << 6;
+const TWO_CONTS: u8 = 1 << 7;
+const CARRY: u8 = TOO_SHORT | TOO_LONG | TWO_CONTS;
+
+/// Indexed by the high nibble of the previous byte.
+const B1_HIGH: [u8; 16] = [
+    TOO_LONG,
+    TOO_LONG,
+    TOO_LONG,
+    TOO_LONG,
+    TOO_LONG,
+    TOO_LONG,
+    TOO_LONG,
+    TOO_LONG,
+    TWO_CONTS,
+    TWO_CONTS,
+    TWO_CONTS,
+    TWO_CONTS,
+    TOO_SHORT | OVERLONG_2,
+    TOO_SHORT,
+    TOO_SHORT | OVERLONG_3 | SURROGATE,
+    TOO_SHORT | TOO_LARGE | TOO_LARGE_1000 | OVERLONG_4,
+];
+
+/// Indexed by the low nibble of the previous byte.
+const B1_LOW: [u8; 16] = [
+    CARRY | OVERLONG_3 | OVERLONG_2 | OVERLONG_4,
+    CARRY | OVERLONG_2,
+    CARRY,
+    CARRY,
+    CARRY | TOO_LARGE,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000 | SURROGATE,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+    CARRY | TOO_LARGE | TOO_LARGE_1000,
+];
+
+/// Indexed by the high nibble of the current byte.
+const B2_HIGH: [u8; 16] = [
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_LONG | OVERLONG_2 | TWO_CONTS | OVERLONG_3 | TOO_LARGE_1000 | OVERLONG_4,
+    TOO_LONG | OVERLONG_2 | TWO_CONTS | OVERLONG_3 | TOO_LARGE,
+    TOO_LONG | OVERLONG_2 | TWO_CONTS | SURROGATE | TOO_LARGE,
+    TOO_LONG | OVERLONG_2 | TWO_CONTS | SURROGATE | TOO_LARGE,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+    TOO_SHORT,
+];
+
+/// `vpermb` reads a 64-byte register; the nibble indices only reach the first 16 entries.
+const fn pad64(t: [u8; 16]) -> [u8; 64] {
+    let mut a = [0u8; 64];
+    let mut i = 0;
+    while i < 16 {
+        a[i] = t[i];
+        i += 1;
+    }
+    a
+}
+static B1_HIGH64: [u8; 64] = pad64(B1_HIGH);
+static B1_LOW64: [u8; 64] = pad64(B1_LOW);
+static B2_HIGH64: [u8; 64] = pad64(B2_HIGH);
+
+/// Indices for `vpermt2b(prev, idx, cur)` that shift the stream back by `back` bytes:
+/// `64 + k - back` selects `cur[k - back]` when `k >= back`, or `prev[64 + k - back]`
+/// (indices 61..=63) before the start of the block.
+const fn prev_idx(back: usize) -> [u8; 64] {
+    let mut t = [0u8; 64];
+    let mut k = 0;
+    while k < 64 {
+        t[k] = (64 + k - back) as u8;
+        k += 1;
+    }
+    t
+}
+static PREV1_IDX: [u8; 64] = prev_idx(1);
+static PREV2_IDX: [u8; 64] = prev_idx(2);
+static PREV3_IDX: [u8; 64] = prev_idx(3);
+
+/// Start from which scalar can revalidate the last block and tail. Blocks start on
+/// arbitrary 64-byte offsets, so the first check is at most 3 bytes before `i`;
+/// moving past continuation bytes lands on the first character that can still fail.
+#[inline]
+fn boundary_near(src: &[u8], i: usize) -> usize {
+    let mut t = i.saturating_sub(3);
+    while t < i && (src[t] & 0xC0) == 0x80 {
+        t += 1;
+    }
+    t
+}
+
+/// Safety: all vector loads and prefetches stay within `src`.
 #[target_feature(enable = "avx512f,avx512bw,avx512vbmi,avx512vbmi2,popcnt")]
 unsafe fn avx512_validate_impl(src: &[u8]) -> Result<(), Utf8Error> {
     let len = src.len();
     let p = src.as_ptr();
+    let t1h = _mm512_loadu_si512(B1_HIGH64.as_ptr() as *const _);
+    let t1l = _mm512_loadu_si512(B1_LOW64.as_ptr() as *const _);
+    let t2h = _mm512_loadu_si512(B2_HIGH64.as_ptr() as *const _);
+    let i1 = _mm512_loadu_si512(PREV1_IDX.as_ptr() as *const _);
+    let i2 = _mm512_loadu_si512(PREV2_IDX.as_ptr() as *const _);
+    let i3 = _mm512_loadu_si512(PREV3_IDX.as_ptr() as *const _);
+    let set80 = _mm512_set1_epi8(0x80u8 as i8);
+    let set0f = _mm512_set1_epi8(0x0F);
+    let sete0 = _mm512_set1_epi8(0xE0u8 as i8);
+    let setf0 = _mm512_set1_epi8(0xF0u8 as i8);
+    let mut prev = _mm512_setzero_si512();
+    let mut prev_ascii = true;
     let mut i = 0usize;
     while i + 64 <= len {
         let z = _mm512_loadu_si512(p.add(i) as *const _);
         let hi = _mm512_movepi8_mask(z);
-        // Explicit branch: the tzcnt skip chains on the mask and lost pure-ASCII inputs to scalar.
-        if hi == 0 {
+        if hi == 0 && prev_ascii {
+            prev = z;
             i += 64;
+            // Long ASCII runs check eight blocks at once and prefetch the next chunk.
+            while i + 512 <= len {
+                if i + 1024 <= len {
+                    let mut k = 0;
+                    while k < 8 {
+                        _mm_prefetch(p.add(i + 512 + k * 64) as *const i8, _MM_HINT_T0);
+                        k += 1;
+                    }
+                }
+                let v0 = _mm512_loadu_si512(p.add(i) as *const _);
+                let v1 = _mm512_loadu_si512(p.add(i + 64) as *const _);
+                let v2 = _mm512_loadu_si512(p.add(i + 128) as *const _);
+                let v3 = _mm512_loadu_si512(p.add(i + 192) as *const _);
+                let v4 = _mm512_loadu_si512(p.add(i + 256) as *const _);
+                let v5 = _mm512_loadu_si512(p.add(i + 320) as *const _);
+                let v6 = _mm512_loadu_si512(p.add(i + 384) as *const _);
+                let v7 = _mm512_loadu_si512(p.add(i + 448) as *const _);
+                let any = _mm512_or_si512(
+                    _mm512_or_si512(_mm512_or_si512(v0, v1), _mm512_or_si512(v2, v3)),
+                    _mm512_or_si512(_mm512_or_si512(v4, v5), _mm512_or_si512(v6, v7)),
+                );
+                if _mm512_movepi8_mask(any) != 0 {
+                    // Advance over the all-ASCII blocks before the first non-ASCII
+                    // one instead of probing the same chunk again for each of them.
+                    let vs = [v0, v1, v2, v3, v4, v5, v6, v7];
+                    let mut k = 0;
+                    while k < 8 && _mm512_movepi8_mask(vs[k]) == 0 {
+                        k += 1;
+                    }
+                    if k != 0 {
+                        prev = vs[k - 1];
+                        i += k * 64;
+                    }
+                    break;
+                }
+                prev = v7;
+                i += 512;
+            }
             continue;
         }
-        macro_rules! ge {
-            ($x:expr) => {
-                _mm512_cmpge_epu8_mask(z, _mm512_set1_epi8($x as u8 as i8))
-            };
+        prev_ascii = hi == 0;
+        let prev1 = _mm512_permutex2var_epi8(prev, i1, z);
+        let prev2 = _mm512_permutex2var_epi8(prev, i2, z);
+        let prev3 = _mm512_permutex2var_epi8(prev, i3, z);
+        let hp = _mm512_and_si512(_mm512_srli_epi16(prev1, 4), set0f);
+        let lp = _mm512_and_si512(prev1, set0f);
+        let hin = _mm512_and_si512(_mm512_srli_epi16(z, 4), set0f);
+        let b1h = _mm512_permutexvar_epi8(hp, t1h);
+        let b1l = _mm512_permutexvar_epi8(lp, t1l);
+        let b2h = _mm512_permutexvar_epi8(hin, t2h);
+        let special = _mm512_and_si512(_mm512_and_si512(b1h, b1l), b2h);
+        let must23 = _mm512_cmpge_epu8_mask(prev2, sete0) | _mm512_cmpge_epu8_mask(prev3, setf0);
+        let expected = _mm512_maskz_mov_epi8(must23, set80);
+        let errv = _mm512_xor_si512(special, expected);
+        if _mm512_test_epi8_mask(errv, errv) != 0 {
+            return scalar::validate_from(src, boundary_near(src, i));
         }
-        macro_rules! eq {
-            ($x:expr) => {
-                _mm512_cmpeq_epi8_mask(z, _mm512_set1_epi8($x as u8 as i8))
-            };
-        }
-        const P: u32 = 60;
-        let pm = (1u64 << P) - 1;
-        let (c0, e0, f0) = (ge!(0xC0), ge!(0xE0), ge!(0xF0));
-        let valid = match plan(hi, c0, ge!(0xC2), e0, f0, ge!(0xF5), P) {
-            Ok((_, adv)) if e0 & pm == 0 => Some(adv),
-            Ok((_, adv)) => {
-                let rb = ranges_bad(
-                    eq!(0xE0),
-                    eq!(0xED),
-                    eq!(0xF0),
-                    eq!(0xF4),
-                    ge!(0xA0),
-                    ge!(0x90),
-                ) & pm;
-                (rb == 0).then_some(adv)
-            }
-            Err(_) => None,
-        };
-        match valid {
-            Some(adv) => i += adv,
-            None => return scalar::validate_from(src, i),
-        }
+        prev = z;
+        i += 64;
     }
-    scalar::validate_from(src, i)
+    scalar::validate_from(src, boundary_near(src, i))
 }
 
 pub(crate) fn validate_avx512(src: &[u8]) -> Result<(), Utf8Error> {

@@ -6,9 +6,13 @@ features, Rust 1.89.0, `utf32-bench`, median of 7.
 
 Run 1 is the AVX-512 validator with the same `tzcnt`-based leading-ASCII skip
 as the SSE4.1 and AVX2 validators. Run 2 replaces it with an explicit
-`hi == 0` branch for all-ASCII windows. The host is shared, so compare rows
-within a run; the ASCII gain repeats across runs and the 1–3% mixed-class
-cost of the branch was confirmed by interleaved A/B runs of the two binaries.
+`hi == 0` branch for all-ASCII windows. Run 3 replaces the bitmask validator
+with the AVX-512 VBMI Keiser–Lemire lookup validator and an eight-block ASCII
+probe with prefetch; it was repeated once because the shared host made some
+competitor rows noisy, and Run 4 adds a skip over the leading ASCII blocks of
+a failed probe. The host is shared, so compare rows within a run; the ASCII
+gain repeats across runs and the 1–3% mixed-class cost of the branch was
+confirmed by interleaved A/B runs of the two binaries.
 
 ## Run 1: mirror of the SSE4.1/AVX2 validator
 
@@ -67,3 +71,126 @@ active level (dispatch): Avx512
 | ours avx512 slice fn         |      6.11 |      4.84 |      4.85 |      4.31 |      2.94 |         - |
 | ours avx512 lossy_into (C1)  |      6.07 |      5.07 |      4.84 |      4.25 |      2.94 |      1.00 |
 | ours avx512 Decoder pieces   |     46.57 |      5.13 |      4.75 |      3.93 |      2.94 |      0.57 |
+
+## Run 3: AVX-512 lookup validator
+
+Run 3 replaces `avx512_validate_impl` with the Keiser–Lemire VBMI lookup
+validator. The multi-byte rows moved from 6.14/5.73/5.25/4.05 to
+15.55/15.57/15.43/15.72 GB/s (Latin/CJK/box/emoji); pure ASCII moved from
+46.58 to 72.86 GB/s with the eight-block probe and prefetch.
+
+active level (dispatch): Avx512
+ascii: 1147 KB
+latin: 1054 KB
+cjk: 1015 KB
+box/mixed: 1142 KB
+emoji: 673 KB
+dirty: 820 KB
+| GB/s (median of 7)           |     ascii |     latin |       cjk | box/mixed |     emoji |     dirty |
+| simdutf C++ (strict)         |      5.95 |      3.28 |      3.56 |      3.29 |      3.30 |         - |
+| simdutf8 + chars             |      1.20 |      1.07 |      1.93 |      1.15 |      1.70 |         - |
+| std from_utf8 + chars        |      1.22 |      0.77 |      0.80 |      0.72 |      0.93 |         - |
+| simdutf C++ validate         |     38.28 |     14.95 |     14.95 |     14.75 |     11.80 |         - |
+| simdutf8 validate            |     80.81 |      8.74 |     13.48 |     13.38 |      8.17 |         - |
+| std validate                 |     27.63 |      1.49 |      1.30 |      1.35 |      1.92 |         - |
+| ours dispatch validate       |     74.09 |     15.52 |     15.57 |     15.44 |     15.71 |         - |
+| utf8_chunks + chars (C1)     |      0.37 |      0.41 |      0.69 |      0.40 |      0.50 |      0.54 |
+| ours scalar validate         |     13.84 |      1.22 |      0.62 |      1.47 |      1.41 |         - |
+| ours scalar slice fn         |      3.66 |      1.22 |      1.14 |      1.13 |      1.19 |         - |
+| ours scalar lossy_into (C1)  |      3.64 |      1.27 |      1.15 |      1.15 |      1.18 |      1.15 |
+| ours scalar Decoder pieces   |     18.89 |      1.30 |      1.15 |      1.15 |      1.17 |      0.63 |
+| ours sse4.1 validate         |     11.56 |      3.71 |      2.62 |      2.32 |      2.41 |         - |
+| ours sse4.1 slice fn         |      6.09 |      1.75 |      1.39 |      1.31 |      1.05 |         - |
+| ours sse4.1 lossy_into (C1)  |      6.12 |      1.73 |      1.39 |      1.31 |      1.05 |      1.21 |
+| ours sse4.1 Decoder pieces   |     30.73 |      1.74 |      1.38 |      1.31 |      1.05 |      0.63 |
+| ours avx2 validate           |      9.39 |      5.60 |      4.94 |      4.69 |      4.10 |         - |
+| ours avx2 slice fn           |      5.80 |      2.75 |      2.31 |      2.25 |      1.47 |         - |
+| ours avx2 lossy_into (C1)    |      5.83 |      2.71 |      2.31 |      2.26 |      1.47 |      1.15 |
+| ours avx2 Decoder pieces     |     54.26 |      2.77 |      2.31 |      2.24 |      1.47 |      0.63 |
+| ours avx512 validate         |     72.86 |     15.55 |     15.57 |     15.43 |     15.72 |         - |
+| ours avx512 slice fn         |      5.88 |      5.09 |      4.84 |      3.59 |      2.95 |         - |
+| ours avx512 lossy_into (C1)  |      5.87 |      5.11 |      4.86 |      3.74 |      2.95 |      1.00 |
+| ours avx512 Decoder pieces   |     47.00 |      5.17 |      4.74 |      4.05 |      2.96 |      0.60 |
+
+## Run 3 repeat
+
+Same binary, same pinned core, immediately repeated. AVX-512 validate stayed
+at 15.41–15.73 GB/s on the multi-byte classes and read 66.06 GB/s on ASCII
+(the scalar ASCII row read 8.09 here instead of 13.84); the competitor rows
+are cleaner than in the first run.
+
+active level (dispatch): Avx512
+ascii: 1147 KB
+latin: 1054 KB
+cjk: 1015 KB
+box/mixed: 1142 KB
+emoji: 673 KB
+dirty: 820 KB
+| GB/s (median of 7)           |     ascii |     latin |       cjk | box/mixed |     emoji |     dirty |
+| simdutf C++ (strict)         |      5.25 |      3.29 |      3.52 |      3.29 |      3.29 |         - |
+| simdutf8 + chars             |      1.22 |      1.07 |      1.35 |      1.17 |      1.70 |         - |
+| std from_utf8 + chars        |      1.21 |      0.77 |      0.66 |      0.72 |      0.96 |         - |
+| simdutf C++ validate         |     37.79 |     14.76 |     14.93 |     14.86 |     15.08 |         - |
+| simdutf8 validate            |     70.75 |     13.36 |     13.45 |     13.43 |     13.56 |         - |
+| std validate                 |     27.45 |      1.64 |      1.30 |      1.26 |      1.90 |         - |
+| ours dispatch validate       |     65.83 |     15.41 |     15.59 |     15.49 |     15.73 |         - |
+| utf8_chunks + chars (C1)     |      0.37 |      0.41 |      0.62 |      0.38 |      0.50 |      0.54 |
+| ours scalar validate         |      8.09 |      1.23 |      0.59 |      1.36 |      1.41 |         - |
+| ours scalar slice fn         |      3.40 |      1.27 |      0.77 |      1.07 |      1.18 |         - |
+| ours scalar lossy_into (C1)  |      3.64 |      1.27 |      1.13 |      1.09 |      1.18 |      1.15 |
+| ours scalar Decoder pieces   |     16.77 |      1.30 |      1.14 |      1.12 |      1.19 |      0.64 |
+| ours sse4.1 validate         |     11.53 |      3.74 |      2.62 |      2.35 |      2.41 |         - |
+| ours sse4.1 slice fn         |      5.62 |      1.77 |      1.39 |      1.34 |      1.04 |         - |
+| ours sse4.1 lossy_into (C1)  |      5.65 |      1.76 |      1.39 |      1.34 |      1.04 |      1.22 |
+| ours sse4.1 Decoder pieces   |     30.26 |      1.76 |      1.39 |      1.33 |      1.05 |      0.64 |
+| ours avx2 validate           |      9.54 |      5.62 |      4.96 |      3.72 |      4.09 |         - |
+| ours avx2 slice fn           |      5.51 |      2.81 |      2.32 |      2.20 |      1.45 |         - |
+| ours avx2 lossy_into (C1)    |      5.51 |      2.80 |      2.31 |      2.26 |      1.44 |      1.17 |
+| ours avx2 Decoder pieces     |     51.43 |      2.80 |      2.31 |      2.25 |      1.34 |      0.64 |
+| ours avx512 validate         |     66.06 |     15.41 |     15.64 |     15.34 |     15.73 |         - |
+| ours avx512 slice fn         |      5.55 |      5.09 |      4.86 |      4.29 |      2.95 |         - |
+| ours avx512 lossy_into (C1)  |      5.51 |      5.07 |      4.86 |      4.05 |      2.94 |      0.97 |
+| ours avx512 Decoder pieces   |     44.85 |      5.14 |      4.75 |      4.28 |      2.95 |      0.60 |
+
+
+## Run 4: final lookup validator with sparse-prefix skip
+
+Final code. A failed eight-block probe now advances over its leading
+all-ASCII blocks before handing the first non-ASCII block to the main loop,
+so sparse non-ASCII text does not re-probe the same chunk per ASCII block.
+The benchmark classes read within the spread of Run 3: AVX-512 validate
+was 15.60/15.70/15.48/15.79 GB/s on multi-byte and 75.65 GB/s on ASCII.
+
+active level (dispatch): Avx512
+ascii: 1147 KB
+latin: 1054 KB
+cjk: 1015 KB
+box/mixed: 1142 KB
+emoji: 673 KB
+dirty: 820 KB
+| GB/s (median of 7)           |     ascii |     latin |       cjk | box/mixed |     emoji |     dirty |
+|---|---|---|---|---|---|---|
+| simdutf C++ (strict)         |      5.37 |      3.28 |      3.56 |      3.28 |      3.29 |         - |
+| simdutf8 + chars             |      0.94 |      1.08 |      1.93 |      1.16 |      1.70 |         - |
+| std from_utf8 + chars        |      1.23 |      0.78 |      0.80 |      0.74 |      0.96 |         - |
+| simdutf C++ validate         |     38.34 |     14.94 |     15.01 |     14.83 |     15.08 |         - |
+| simdutf8 validate            |     82.20 |     13.47 |     13.50 |     13.40 |     13.52 |         - |
+| std validate                 |     27.79 |      1.66 |      1.30 |      1.34 |      1.94 |         - |
+| ours dispatch validate       |     75.52 |     15.59 |     15.68 |     15.56 |     15.78 |         - |
+| utf8_chunks + chars (C1)     |      0.38 |      0.41 |      0.69 |      0.40 |      0.50 |      0.46 |
+| ours scalar validate         |     13.94 |      1.22 |      0.63 |      1.47 |      1.41 |         - |
+| ours scalar slice fn         |      3.71 |      1.25 |      1.14 |      1.16 |      1.19 |         - |
+| ours scalar lossy_into (C1)  |      3.71 |      1.25 |      1.14 |      1.16 |      1.19 |      1.14 |
+| ours scalar Decoder pieces   |     13.32 |      1.27 |      1.14 |      1.15 |      1.14 |      0.59 |
+| ours sse4.1 validate         |     11.45 |      3.75 |      2.61 |      2.35 |      2.41 |         - |
+| ours sse4.1 slice fn         |      6.16 |      1.77 |      1.38 |      1.34 |      1.05 |         - |
+| ours sse4.1 lossy_into (C1)  |      6.16 |      1.77 |      1.39 |      1.33 |      1.05 |      1.20 |
+| ours sse4.1 Decoder pieces   |     27.86 |      1.76 |      1.38 |      1.33 |      1.05 |      0.59 |
+| ours avx2 validate           |      9.27 |      5.63 |      4.96 |      4.69 |      4.09 |         - |
+| ours avx2 slice fn           |      5.88 |      2.80 |      2.31 |      2.26 |      1.45 |         - |
+| ours avx2 lossy_into (C1)    |      5.91 |      2.80 |      2.30 |      2.25 |      1.45 |      1.14 |
+| ours avx2 Decoder pieces     |     56.44 |      2.79 |      2.06 |      2.26 |      1.47 |      0.58 |
+| ours avx512 validate         |     75.65 |     15.60 |     15.70 |     15.48 |     15.79 |         - |
+| ours avx512 slice fn         |      5.93 |      5.11 |      4.84 |      3.81 |      2.66 |         - |
+| ours avx512 lossy_into (C1)  |      5.91 |      5.13 |      4.68 |      4.01 |      2.94 |      1.02 |
+| ours avx512 Decoder pieces   |     47.15 |      5.17 |      4.62 |      4.23 |      2.95 |      0.57 |

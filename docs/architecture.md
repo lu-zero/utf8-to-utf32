@@ -88,12 +88,14 @@ the scalar code, so the SIMD kernels do not need to know about it beyond
 passing it on.
 
 `validate` and `validate_with` use a separate `ValidateKernel`, not the
-conversion `Kernel`. SSE4.1, AVX2, AVX-512, NEON, VSX, wasm32 and RVV reuse
-their block checks without output; `Scalar` uses the scalar walk.
+conversion `Kernel`. SSE4.1 and AVX2 reuse their bitmask block checks without
+output; AVX-512, NEON, VSX, wasm32 and RVV use Keiser–Lemire lookup
+validators; `Scalar` uses the scalar walk.
 Inputs below 64 bytes bypass dispatch for a direct scalar call on x86,
 x86_64, aarch64, wasm32 and powerpc64 with the `vsx` feature; RVV uses 35
 bytes. Bad blocks and tails use `scalar::validate_from` from the block
-boundary for absolute std error positions. Conversion kernels still
+boundary (or up to 3 bytes before it for fixed-stride lookup blocks) for
+absolute std error positions. Conversion kernels still
 require a `src.len()`-element destination and write whole vectors.
 
 Explicit-level APIs (`validate_with`, `utf8_to_utf32_with`, the lossy `*_with`
