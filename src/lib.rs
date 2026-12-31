@@ -351,6 +351,8 @@ impl Level {
             Level::Sse41 => x86::validate_sse41,
             #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
             Level::Avx2 => x86::validate_avx2,
+            #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+            Level::Avx512 => x86::validate_avx512,
             #[cfg(target_arch = "aarch64")]
             Level::Neon => aarch64::validate_neon,
             #[cfg(all(target_arch = "powerpc64", feature = "vsx"))]

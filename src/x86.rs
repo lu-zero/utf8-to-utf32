@@ -954,6 +954,61 @@ pub(crate) unsafe fn convert_avx512(
     avx512_impl(src, dst, mode)
 }
 
+/// Safety: all vector loads stay within `src`.
+#[target_feature(enable = "avx512f,avx512bw,avx512vbmi,avx512vbmi2,popcnt")]
+unsafe fn avx512_validate_impl(src: &[u8]) -> Result<(), Utf8Error> {
+    let len = src.len();
+    let p = src.as_ptr();
+    let mut i = 0usize;
+    while i + 64 <= len {
+        let z = _mm512_loadu_si512(p.add(i) as *const _);
+        let hi = _mm512_movepi8_mask(z);
+        // Explicit branch: the tzcnt skip chains on the mask and lost pure-ASCII inputs to scalar.
+        if hi == 0 {
+            i += 64;
+            continue;
+        }
+        macro_rules! ge {
+            ($x:expr) => {
+                _mm512_cmpge_epu8_mask(z, _mm512_set1_epi8($x as u8 as i8))
+            };
+        }
+        macro_rules! eq {
+            ($x:expr) => {
+                _mm512_cmpeq_epi8_mask(z, _mm512_set1_epi8($x as u8 as i8))
+            };
+        }
+        const P: u32 = 60;
+        let pm = (1u64 << P) - 1;
+        let (c0, e0, f0) = (ge!(0xC0), ge!(0xE0), ge!(0xF0));
+        let valid = match plan(hi, c0, ge!(0xC2), e0, f0, ge!(0xF5), P) {
+            Ok((_, adv)) if e0 & pm == 0 => Some(adv),
+            Ok((_, adv)) => {
+                let rb = ranges_bad(
+                    eq!(0xE0),
+                    eq!(0xED),
+                    eq!(0xF0),
+                    eq!(0xF4),
+                    ge!(0xA0),
+                    ge!(0x90),
+                ) & pm;
+                (rb == 0).then_some(adv)
+            }
+            Err(_) => None,
+        };
+        match valid {
+            Some(adv) => i += adv,
+            None => return scalar::validate_from(src, i),
+        }
+    }
+    scalar::validate_from(src, i)
+}
+
+pub(crate) fn validate_avx512(src: &[u8]) -> Result<(), Utf8Error> {
+    // SAFETY: `avx512_validate_impl` keeps every load within `src`.
+    unsafe { avx512_validate_impl(src) }
+}
+
 #[target_feature(enable = "avx512f,avx512bw")]
 unsafe fn ascii_len_avx512_impl(src: &[u8]) -> usize {
     let mut i = 0;

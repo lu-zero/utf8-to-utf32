@@ -33,6 +33,7 @@ flowchart TB
     vdisp["ValidateKernel dispatch<br/>separate cached fn pointer"]:::teal
     sse_val["x86.rs<br/>SSE4.1 validation, no output"]:::green
     avx2_val["x86.rs<br/>AVX2 validation, no output"]:::green
+    avx512_val["x86.rs<br/>AVX-512 validation, no output"]:::green
     neon_val["aarch64.rs<br/>NEON validation, no output"]:::green
     ppc_val["powerpc64.rs<br/>VSX validation, no output"]:::green
     wasm_val["wasm32.rs<br/>SIMD128 validation, no output"]:::green
@@ -51,6 +52,7 @@ flowchart TB
     validate --> vdisp
     vdisp --> sse_val
     vdisp --> avx2_val
+    vdisp --> avx512_val
     vdisp --> neon_val
     vdisp --> ppc_val
     vdisp --> wasm_val
@@ -86,8 +88,8 @@ the scalar code, so the SIMD kernels do not need to know about it beyond
 passing it on.
 
 `validate` and `validate_with` use a separate `ValidateKernel`, not the
-conversion `Kernel`. SSE4.1, AVX2, NEON, VSX, wasm32 and RVV reuse their
-block checks without output; other levels (AVX-512) use the scalar walk.
+conversion `Kernel`. SSE4.1, AVX2, AVX-512, NEON, VSX, wasm32 and RVV reuse
+their block checks without output; `Scalar` uses the scalar walk.
 Inputs below 64 bytes bypass dispatch for a direct scalar call on x86,
 x86_64, aarch64, wasm32 and powerpc64 with the `vsx` feature; RVV uses 35
 bytes. Bad blocks and tails use `scalar::validate_from` from the block
