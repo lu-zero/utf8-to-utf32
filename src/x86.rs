@@ -355,8 +355,15 @@ unsafe fn sse41_validate_impl(src: &[u8]) -> Result<(), Utf8Error> {
             }};
         }
         let hi = mm!(x => x);
+        // Constant-increment all-ASCII branch: routing the whole window
+        // through tzcnt chains the loop increment on the mask and measured
+        // below scalar::validate on pure ASCII (see docs/architecture/x86.md).
+        if hi == 0 {
+            i += 64;
+            continue;
+        }
         // Leading ASCII run: every byte is a complete character, so the skip
-        // lands on a boundary. With hi == 0 this skips the whole window.
+        // lands on a boundary.
         let tz = (hi.trailing_zeros() & !3) as usize;
         if tz >= 4 {
             i += tz;
@@ -669,6 +676,11 @@ unsafe fn avx2_validate_impl(src: &[u8]) -> Result<(), Utf8Error> {
             };
         }
         let hi = mm!(a, b);
+        // Same constant-increment all-ASCII branch as sse41_validate_impl.
+        if hi == 0 {
+            i += 64;
+            continue;
+        }
         let tz = (hi.trailing_zeros() & !7) as usize;
         if tz >= 8 {
             i += tz;
@@ -1071,10 +1083,11 @@ fn boundary_near(src: &[u8], i: usize) -> usize {
     t
 }
 
-/// Safety: all vector loads and prefetches stay within `src`.
+/// Safety: all vector loads stay within `src`.
 #[target_feature(enable = "avx512f,avx512bw,avx512vbmi,avx512vbmi2,popcnt")]
 unsafe fn avx512_validate_impl(src: &[u8]) -> Result<(), Utf8Error> {
     let len = src.len();
+    let full = len & !63;
     let p = src.as_ptr();
     let t1h = _mm512_loadu_si512(B1_HIGH64.as_ptr() as *const _);
     let t1l = _mm512_loadu_si512(B1_LOW64.as_ptr() as *const _);
@@ -1089,52 +1102,28 @@ unsafe fn avx512_validate_impl(src: &[u8]) -> Result<(), Utf8Error> {
     let mut prev = _mm512_setzero_si512();
     let mut prev_ascii = true;
     let mut i = 0usize;
-    while i + 64 <= len {
-        let z = _mm512_loadu_si512(p.add(i) as *const _);
-        let hi = _mm512_movepi8_mask(z);
-        if hi == 0 && prev_ascii {
-            prev = z;
-            i += 64;
-            // Long ASCII runs check eight blocks at once and prefetch the next chunk.
-            while i + 512 <= len {
-                if i + 1024 <= len {
-                    let mut k = 0;
-                    while k < 8 {
-                        _mm_prefetch(p.add(i + 512 + k * 64) as *const i8, _MM_HINT_T0);
-                        k += 1;
-                    }
-                }
-                let v0 = _mm512_loadu_si512(p.add(i) as *const _);
-                let v1 = _mm512_loadu_si512(p.add(i + 64) as *const _);
-                let v2 = _mm512_loadu_si512(p.add(i + 128) as *const _);
-                let v3 = _mm512_loadu_si512(p.add(i + 192) as *const _);
-                let v4 = _mm512_loadu_si512(p.add(i + 256) as *const _);
-                let v5 = _mm512_loadu_si512(p.add(i + 320) as *const _);
-                let v6 = _mm512_loadu_si512(p.add(i + 384) as *const _);
-                let v7 = _mm512_loadu_si512(p.add(i + 448) as *const _);
-                let any = _mm512_or_si512(
-                    _mm512_or_si512(_mm512_or_si512(v0, v1), _mm512_or_si512(v2, v3)),
-                    _mm512_or_si512(_mm512_or_si512(v4, v5), _mm512_or_si512(v6, v7)),
-                );
-                if _mm512_movepi8_mask(any) != 0 {
-                    // Advance over the all-ASCII blocks before the first non-ASCII
-                    // one instead of probing the same chunk again for each of them.
-                    let vs = [v0, v1, v2, v3, v4, v5, v6, v7];
-                    let mut k = 0;
-                    while k < 8 && _mm512_movepi8_mask(vs[k]) == 0 {
-                        k += 1;
-                    }
-                    if k != 0 {
-                        prev = vs[k - 1];
-                        i += k * 64;
-                    }
+    while i < full {
+        if prev_ascii {
+            // An all-ASCII predecessor lets this loop skip ASCII with a single
+            // 64-byte AVX2 check; stops at the first block with a high bit set.
+            let start = i;
+            while i < full {
+                let a = _mm256_loadu_si256(p.add(i) as *const __m256i);
+                let b = _mm256_loadu_si256(p.add(i + 32) as *const __m256i);
+                if _mm256_movemask_epi8(_mm256_or_si256(a, b)) != 0 {
                     break;
                 }
-                prev = v7;
-                i += 512;
+                i += 64;
             }
-            continue;
+            if i != start {
+                prev = _mm512_loadu_si512(p.add(i - 64) as *const _);
+            }
+            if i >= full {
+                break;
+            }
         }
+        let z = _mm512_loadu_si512(p.add(i) as *const _);
+        let hi = _mm512_movepi8_mask(z);
         prev_ascii = hi == 0;
         let prev1 = _mm512_permutex2var_epi8(prev, i1, z);
         let prev2 = _mm512_permutex2var_epi8(prev, i2, z);

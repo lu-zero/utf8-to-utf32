@@ -9,10 +9,11 @@ as the SSE4.1 and AVX2 validators. Run 2 replaces it with an explicit
 `hi == 0` branch for all-ASCII windows. Run 3 replaces the bitmask validator
 with the AVX-512 VBMI Keiser–Lemire lookup validator and an eight-block ASCII
 probe with prefetch; it was repeated once because the shared host made some
-competitor rows noisy, and Run 4 adds a skip over the leading ASCII blocks of
-a failed probe. The host is shared, so compare rows within a run; the ASCII
-gain repeats across runs and the 1–3% mixed-class cost of the branch was
-confirmed by interleaved A/B runs of the two binaries.
+competitor rows noisy. Run 4 adds a skip over the leading ASCII blocks of a
+failed probe, and Run 5 replaces the probe and prefetch with a minimal
+64-byte AVX2 ASCII loop. The host is shared, so compare rows within a run;
+the ASCII gain repeats across runs and the 1–3% mixed-class cost of the
+branch was confirmed by interleaved A/B runs of the two binaries.
 
 ## Run 1: mirror of the SSE4.1/AVX2 validator
 
@@ -153,13 +154,13 @@ dirty: 820 KB
 | ours avx512 Decoder pieces   |     44.85 |      5.14 |      4.75 |      4.28 |      2.95 |      0.60 |
 
 
-## Run 4: final lookup validator with sparse-prefix skip
+## Run 4: lookup validator with sparse-prefix skip
 
-Final code. A failed eight-block probe now advances over its leading
-all-ASCII blocks before handing the first non-ASCII block to the main loop,
-so sparse non-ASCII text does not re-probe the same chunk per ASCII block.
-The benchmark classes read within the spread of Run 3: AVX-512 validate
-was 15.60/15.70/15.48/15.79 GB/s on multi-byte and 75.65 GB/s on ASCII.
+A failed eight-block probe now advances over its leading all-ASCII blocks
+before handing the first non-ASCII block to the main loop, so sparse
+non-ASCII text does not re-probe the same chunk per ASCII block. The
+benchmark classes read within the spread of Run 3: AVX-512 validate was
+15.60/15.70/15.48/15.79 GB/s on multi-byte and 75.65 GB/s on ASCII.
 
 active level (dispatch): Avx512
 ascii: 1147 KB
@@ -194,3 +195,56 @@ dirty: 820 KB
 | ours avx512 slice fn         |      5.93 |      5.11 |      4.84 |      3.81 |      2.66 |         - |
 | ours avx512 lossy_into (C1)  |      5.91 |      5.13 |      4.68 |      4.01 |      2.94 |      1.02 |
 | ours avx512 Decoder pieces   |     47.15 |      5.17 |      4.62 |      4.23 |      2.95 |      0.57 |
+
+## Run 5: minimal 64-byte AVX2 ASCII loop
+
+Replaces the eight-block zmm probe and prefetch with a 64-byte loop using
+two 32-byte AVX2 loads, `vpor` and `vpmovmskb`, while keeping the lookup
+path unchanged. AVX-512 validate read 72.60 GB/s on ASCII (simdutf8 read
+73.45 GB/s, Run 4 read 75.65 GB/s) and 15.69/15.72/15.62/15.70 GB/s on
+multi-byte.
+
+active level (dispatch): Avx512
+ascii: 1147 KB
+latin: 1054 KB
+cjk: 1015 KB
+box/mixed: 1142 KB
+emoji: 673 KB
+dirty: 820 KB
+| GB/s (median of 7)           |     ascii |     latin |       cjk | box/mixed |     emoji |     dirty |
+| simdutf C++ (strict)         |      5.39 |      3.29 |      3.55 |      3.29 |      3.28 |         - |
+| simdutf8 + chars             |      1.23 |      1.06 |      1.93 |      1.16 |      1.71 |         - |
+| std from_utf8 + chars        |      1.23 |      0.76 |      0.80 |      0.72 |      0.97 |         - |
+| simdutf C++ validate         |     37.89 |     14.93 |     14.99 |     14.90 |     15.11 |         - |
+| simdutf8 validate            |     73.45 |     13.46 |     13.52 |     13.45 |     13.55 |         - |
+| std validate                 |     27.45 |      1.66 |      1.29 |      1.31 |      1.94 |         - |
+| ours dispatch validate       |     72.63 |     15.64 |     15.68 |     15.61 |     15.79 |         - |
+| utf8_chunks + chars (C1)     |      0.38 |      0.41 |      0.69 |      0.40 |      0.50 |      0.54 |
+| ours scalar validate         |     13.92 |      1.22 |      0.62 |      1.47 |      1.36 |         - |
+| ours scalar slice fn         |      3.69 |      1.28 |      1.14 |      1.16 |      1.17 |         - |
+| ours scalar lossy_into (C1)  |      3.69 |      1.25 |      1.14 |      1.14 |      1.18 |      1.15 |
+| ours scalar Decoder pieces   |     13.29 |      1.29 |      1.14 |      1.14 |      1.16 |      0.61 |
+| ours sse4.1 validate         |     11.56 |      3.74 |      2.62 |      2.33 |      2.39 |         - |
+| ours sse4.1 slice fn         |      5.75 |      1.75 |      1.39 |      1.33 |      1.03 |         - |
+| ours sse4.1 lossy_into (C1)  |      5.72 |      1.77 |      1.38 |      1.33 |      1.04 |      1.22 |
+| ours sse4.1 Decoder pieces   |     30.48 |      1.75 |      1.37 |      1.32 |      1.04 |      0.60 |
+| ours avx2 validate           |      9.33 |      5.63 |      4.93 |      4.69 |      4.09 |         - |
+| ours avx2 slice fn           |      5.49 |      2.80 |      2.04 |      2.24 |      1.42 |         - |
+| ours avx2 lossy_into (C1)    |      5.52 |      2.78 |      2.29 |      2.25 |      1.41 |      1.15 |
+| ours avx2 Decoder pieces     |     50.96 |      2.76 |      2.30 |      2.26 |      1.46 |      0.60 |
+| ours avx512 validate         |     72.60 |     15.69 |     15.72 |     15.62 |     15.70 |         - |
+| ours avx512 slice fn         |      5.58 |      5.15 |      4.86 |      4.33 |      2.95 |         - |
+| ours avx512 lossy_into (C1)  |      5.50 |      3.52 |      4.87 |      4.33 |      2.95 |      1.01 |
+| ours avx512 Decoder pieces   |     45.50 |      4.90 |      4.75 |      4.28 |      2.96 |      0.58 |
+
+## Follow-up: SSE4.1/AVX2 all-ASCII backport (Mistral Vibe, after Run 5)
+
+Every `ours sse4.1 validate` and `ours avx2 validate` row above predates this
+change. After Run 5, Mistral Vibe backported the Run 2 `hi == 0`
+constant-increment branch to `sse41_validate_impl` and `avx2_validate_impl`
+on a Gentoo aarch64 host; the `tzcnt` path is kept for mixed windows.
+Correctness was re-verified there under `qemu-x86_64 -cpu max` (QEMU 11.1.4,
+levels Scalar/Sse41/Avx2): conformance 7/7, exhaustive 2/2. Disassembly
+confirms the all-ASCII path no longer executes `tzcnt`. Real-hardware
+re-measurement of the ascii rows is pending; the 11.56 / 9.33 GB/s figures
+above describe the pre-fix loops.
