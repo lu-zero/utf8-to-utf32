@@ -15,7 +15,7 @@
 //! | `Scalar` | none | portable; also used for tails and error resolution |
 //! | `Sse41` | SSSE3, SSE4.1, POPCNT | 60-byte blocks (x86/x86_64) |
 //! | `Avx2` | AVX2, POPCNT | 60-byte blocks (x86/x86_64) |
-//! | `Avx512` | AVX-512 F, BW, VBMI, VBMI2 | 60-byte blocks, `vpcompressw`/`vpcompressd` (x86/x86_64) |
+//! | `Avx512` | AVX-512 F, BW, VBMI, VBMI2, POPCNT | 60-byte blocks, `vpcompressw`/`vpcompressd` (x86/x86_64) |
 //! | `Neon` | NEON | 64-byte blocks, `tbl` validation and compaction (aarch64) |
 //! | `Vsx` | VSX (nightly, `vsx` feature) | 64-byte blocks, `vec_perm` validation and compaction (POWER9) |
 //! | `Rvv` | RVV (nightly, `rvv` feature) | 32-byte blocks on VLEN=256, SEW=8 validation and compaction (riscv64) |
@@ -305,7 +305,7 @@ impl Level {
         }
     }
 
-    /// Parse a [`Level::name`] (also accepts `sse41`, case-insensitive).
+    /// Parse a [`Level::name`], case-insensitive; also accepts `sse41` as an alias for `sse4.1`.
     pub fn from_name(s: &str) -> Option<Level> {
         if s.eq_ignore_ascii_case("sse41") {
             return Some(Level::Sse41);
@@ -520,8 +520,6 @@ pub fn validate(src: &[u8]) -> Result<&str, Utf8Error> {
 
 /// [`validate`] at an explicit level.
 ///
-/// Levels without a SIMD validator use the scalar decoder.
-///
 /// Returns [`Error::Unsupported`] if `level` is not supported on this CPU or
 /// target, and [`Error::Utf8`] with std semantics if the input is invalid.
 pub fn validate_with(level: Level, src: &[u8]) -> Result<&str, Error> {
@@ -689,7 +687,7 @@ fn scalar_prefix(streak: u8) -> usize {
 /// scalar loop. Error-dense input then pays neither for a failing SIMD block nor for the
 /// kernel's error return on each short window. `scalar::run` stops on a character boundary
 /// and reads past its limit within `win`, so the result is exactly the one of `kernel(win)`.
-/// Out of line: inlined into `next_piece` it cost up to 10% on clean AVX-512 `Decoder` rows.
+/// Out of line: inlining into `next_piece` measured slower on clean `Decoder` rows.
 #[cfg(feature = "alloc")]
 #[inline(never)]
 unsafe fn decode_window(
@@ -768,7 +766,7 @@ impl Default for Decoder {
 impl Decoder {
     /// Minimum ASCII run (when followed by non-ASCII) reported as `Piece::Ascii`.
     pub const ASCII_MIN: usize = 16;
-    /// Max bytes decoded into one `Piece::Wide`.
+    /// Chunk size; a `Piece::Wide` can run up to 3 bytes past it to avoid cutting a sequence.
     pub const CHUNK: usize = 16 * 1024;
     /// Cap of `Pieces::streak`; the scalar stretch is `SCALAR_RUN << (streak - 1)` bytes.
     const ERR_STREAK_MAX: u8 = 4;
