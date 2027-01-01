@@ -23,11 +23,12 @@ machine:
 
 ![Our SIMD throughput over the fastest other implementation by input type and architecture](docs/performance-competitors.svg)
 
-x86 and POWER9 lead every class against the alternatives; NEON loses ASCII and
-CJK to simdutf C++ (the ASCII ordering is not stable across builds), and RVV
-matches simdutf's RVV backend on ASCII but loses the 2- to 4-byte classes.
-On wasmtime the SIMD128 kernel wins ASCII, CJK and box against scalar but
-loses emoji and dirty to it.
+POWER9 leads every class against the alternatives. On x86, our best SIMD level
+leads every class except emoji, where simdutf C++ is ahead (0.89x); NEON loses
+ASCII and CJK to simdutf C++ (the ASCII ordering is not stable across builds),
+and RVV matches simdutf's RVV backend on ASCII but loses the 2- to 4-byte
+classes. On wasmtime the SIMD128 kernel wins ASCII, CJK and box against scalar
+but loses emoji and dirty to it.
 Full tables, benchmark method, per-architecture notes and raw results are in
 [docs/performance.md](docs/performance.md), including the
 [comparison table](docs/performance.md#versus-other-implementations);

@@ -12,26 +12,26 @@
 <line x1="300.0" y1="32" x2="300.0" y2="165" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="300.0" y="179.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">8</text>
 <text x="96.0" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf (C++)</text>
-<rect x="102" y="35" width="124.2" height="13" rx="2" fill="#d78787"/>
-<text x="231.2" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.02</text>
+<rect x="102" y="35" width="129.2" height="13" rx="2" fill="#d78787"/>
+<text x="236.2" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.22</text>
 <text x="96.0" y="65.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf8 + chars</text>
-<rect x="102" y="54" width="37.1" height="13" rx="2" fill="#d7a17f"/>
-<text x="144.1" y="65.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.50</text>
+<rect x="102" y="54" width="22.8" height="13" rx="2" fill="#d7a17f"/>
+<text x="129.8" y="65.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.92</text>
 <text x="96.0" y="84.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">std + chars</text>
-<rect x="102" y="73" width="36.9" height="13" rx="2" fill="#87afaf"/>
-<text x="143.9" y="84.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.49</text>
+<rect x="102" y="73" width="30.2" height="13" rx="2" fill="#87afaf"/>
+<text x="137.2" y="84.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.22</text>
 <text x="96.0" y="103.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">scalar</text>
-<rect x="102" y="92" width="128.0" height="13" rx="2" fill="#8a8a8a"/>
-<text x="235.0" y="103.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.17</text>
+<rect x="102" y="92" width="91.3" height="13" rx="2" fill="#8a8a8a"/>
+<text x="198.3" y="103.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.69</text>
 <text x="96.0" y="122.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">sse4.1</text>
-<rect x="102" y="111" width="168.8" height="13" rx="2" fill="#87af87"/>
-<text x="275.8" y="122.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">6.82</text>
+<rect x="102" y="111" width="150.5" height="13" rx="2" fill="#87af87"/>
+<text x="257.5" y="122.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">6.08</text>
 <text x="96.0" y="141.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx2</text>
-<rect x="102" y="130" width="166.3" height="13" rx="2" fill="#5faf87"/>
-<text x="273.3" y="141.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">6.72</text>
+<rect x="102" y="130" width="143.5" height="13" rx="2" fill="#5faf87"/>
+<text x="250.5" y="141.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.80</text>
 <text x="96.0" y="160.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx512</text>
-<rect x="102" y="149" width="168.3" height="13" rx="2" fill="#5faf5f"/>
-<text x="275.3" y="160.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">6.80</text>
+<rect x="102" y="149" width="144.0" height="13" rx="2" fill="#5faf5f"/>
+<text x="251.0" y="160.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.82</text>
 <text x="368.0" y="20.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">Latin (2-byte)</text>
 <line x1="462.0" y1="32" x2="462.0" y2="165" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="462.0" y="179.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
@@ -42,86 +42,94 @@
 <line x1="660.0" y1="32" x2="660.0" y2="165" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="660.0" y="179.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">6</text>
 <text x="456.0" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf (C++)</text>
-<rect x="462" y="35" width="125.4" height="13" rx="2" fill="#d78787"/>
-<text x="592.4" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.80</text>
+<rect x="462" y="35" width="108.6" height="13" rx="2" fill="#d78787"/>
+<text x="575.6" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.29</text>
 <text x="456.0" y="65.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf8 + chars</text>
-<rect x="462" y="54" width="48.8" height="13" rx="2" fill="#d7a17f"/>
-<text x="515.8" y="65.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.48</text>
+<rect x="462" y="54" width="35.3" height="13" rx="2" fill="#d7a17f"/>
+<text x="502.3" y="65.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.07</text>
 <text x="456.0" y="84.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">std + chars</text>
-<rect x="462" y="73" width="26.1" height="13" rx="2" fill="#87afaf"/>
-<text x="493.1" y="84.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.79</text>
+<rect x="462" y="73" width="25.7" height="13" rx="2" fill="#87afaf"/>
+<text x="492.7" y="84.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.78</text>
 <text x="456.0" y="103.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">scalar</text>
-<rect x="462" y="92" width="59.1" height="13" rx="2" fill="#8a8a8a"/>
-<text x="526.1" y="103.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.79</text>
+<rect x="462" y="92" width="42.2" height="13" rx="2" fill="#8a8a8a"/>
+<text x="509.2" y="103.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.28</text>
 <text x="456.0" y="122.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">sse4.1</text>
-<rect x="462" y="111" width="69.6" height="13" rx="2" fill="#87af87"/>
-<text x="536.6" y="122.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.11</text>
+<rect x="462" y="111" width="58.4" height="13" rx="2" fill="#87af87"/>
+<text x="525.4" y="122.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.77</text>
 <text x="456.0" y="141.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx2</text>
-<rect x="462" y="130" width="115.2" height="13" rx="2" fill="#5faf87"/>
-<text x="582.2" y="141.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.49</text>
+<rect x="462" y="130" width="92.7" height="13" rx="2" fill="#5faf87"/>
+<text x="559.7" y="141.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.81</text>
 <text x="456.0" y="160.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx512</text>
-<rect x="462" y="149" width="189.4" height="13" rx="2" fill="#5faf5f"/>
-<text x="656.4" y="160.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.74</text>
+<rect x="462" y="149" width="170.0" height="13" rx="2" fill="#5faf5f"/>
+<text x="637.0" y="160.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.15</text>
 <text x="8.0" y="211.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">CJK (3-byte)</text>
 <line x1="102.0" y1="223" x2="102.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="102.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
-<line x1="168.0" y1="223" x2="168.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="168.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
-<line x1="234.0" y1="223" x2="234.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="234.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
+<line x1="141.6" y1="223" x2="141.6" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="141.6" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1</text>
+<line x1="181.2" y1="223" x2="181.2" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="181.2" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
+<line x1="220.8" y1="223" x2="220.8" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="220.8" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">3</text>
+<line x1="260.4" y1="223" x2="260.4" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="260.4" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
 <line x1="300.0" y1="223" x2="300.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="300.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">6</text>
+<text x="300.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">5</text>
 <text x="96.0" y="237.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf (C++)</text>
-<rect x="102" y="226" width="133.0" height="13" rx="2" fill="#d78787"/>
-<text x="240.0" y="237.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">4.03</text>
+<rect x="102" y="226" width="140.6" height="13" rx="2" fill="#d78787"/>
+<text x="247.6" y="237.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.55</text>
 <text x="96.0" y="256.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf8 + chars</text>
-<rect x="102" y="245" width="83.5" height="13" rx="2" fill="#d7a17f"/>
-<text x="190.5" y="256.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.53</text>
+<rect x="102" y="245" width="76.4" height="13" rx="2" fill="#d7a17f"/>
+<text x="183.4" y="256.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.93</text>
 <text x="96.0" y="275.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">std + chars</text>
-<rect x="102" y="264" width="38.9" height="13" rx="2" fill="#87afaf"/>
-<text x="145.9" y="275.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.18</text>
+<rect x="102" y="264" width="31.7" height="13" rx="2" fill="#87afaf"/>
+<text x="138.7" y="275.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.80</text>
 <text x="96.0" y="294.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">scalar</text>
-<rect x="102" y="283" width="39.9" height="13" rx="2" fill="#8a8a8a"/>
-<text x="146.9" y="294.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.21</text>
+<rect x="102" y="283" width="45.1" height="13" rx="2" fill="#8a8a8a"/>
+<text x="152.1" y="294.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.14</text>
 <text x="96.0" y="313.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">sse4.1</text>
-<rect x="102" y="302" width="52.8" height="13" rx="2" fill="#87af87"/>
-<text x="159.8" y="313.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.60</text>
+<rect x="102" y="302" width="55.0" height="13" rx="2" fill="#87af87"/>
+<text x="162.0" y="313.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.39</text>
 <text x="96.0" y="332.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx2</text>
-<rect x="102" y="321" width="72.9" height="13" rx="2" fill="#5faf87"/>
-<text x="179.9" y="332.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.21</text>
+<rect x="102" y="321" width="91.9" height="13" rx="2" fill="#5faf87"/>
+<text x="198.9" y="332.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.32</text>
 <text x="96.0" y="351.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx512</text>
-<rect x="102" y="340" width="194.0" height="13" rx="2" fill="#5faf5f"/>
-<text x="301.0" y="351.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.88</text>
+<rect x="102" y="340" width="191.7" height="13" rx="2" fill="#5faf5f"/>
+<text x="298.7" y="351.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">4.84</text>
 <text x="368.0" y="211.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">box drawing and ASCII</text>
 <line x1="462.0" y1="223" x2="462.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="462.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
-<line x1="528.0" y1="223" x2="528.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="528.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
-<line x1="594.0" y1="223" x2="594.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="594.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
+<line x1="501.6" y1="223" x2="501.6" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="501.6" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1</text>
+<line x1="541.2" y1="223" x2="541.2" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="541.2" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
+<line x1="580.8" y1="223" x2="580.8" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="580.8" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">3</text>
+<line x1="620.4" y1="223" x2="620.4" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="620.4" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
 <line x1="660.0" y1="223" x2="660.0" y2="356" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="660.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">6</text>
+<text x="660.0" y="370.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">5</text>
 <text x="456.0" y="237.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf (C++)</text>
-<rect x="462" y="226" width="124.7" height="13" rx="2" fill="#d78787"/>
-<text x="591.7" y="237.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.78</text>
+<rect x="462" y="226" width="129.9" height="13" rx="2" fill="#d78787"/>
+<text x="596.9" y="237.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.28</text>
 <text x="456.0" y="256.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf8 + chars</text>
-<rect x="462" y="245" width="58.1" height="13" rx="2" fill="#d7a17f"/>
-<text x="525.1" y="256.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.76</text>
+<rect x="462" y="245" width="45.5" height="13" rx="2" fill="#d7a17f"/>
+<text x="512.5" y="256.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.15</text>
 <text x="456.0" y="275.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">std + chars</text>
-<rect x="462" y="264" width="29.0" height="13" rx="2" fill="#87afaf"/>
-<text x="496.0" y="275.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.88</text>
+<rect x="462" y="264" width="29.3" height="13" rx="2" fill="#87afaf"/>
+<text x="496.3" y="275.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.74</text>
 <text x="456.0" y="294.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">scalar</text>
-<rect x="462" y="283" width="47.5" height="13" rx="2" fill="#8a8a8a"/>
-<text x="514.5" y="294.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.44</text>
+<rect x="462" y="283" width="45.9" height="13" rx="2" fill="#8a8a8a"/>
+<text x="512.9" y="294.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.16</text>
 <text x="456.0" y="313.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">sse4.1</text>
-<rect x="462" y="302" width="50.8" height="13" rx="2" fill="#87af87"/>
-<text x="517.8" y="313.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.54</text>
+<rect x="462" y="302" width="53.1" height="13" rx="2" fill="#87af87"/>
+<text x="520.1" y="313.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.34</text>
 <text x="456.0" y="332.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx2</text>
-<rect x="462" y="321" width="95.4" height="13" rx="2" fill="#5faf87"/>
-<text x="562.4" y="332.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.89</text>
+<rect x="462" y="321" width="89.9" height="13" rx="2" fill="#5faf87"/>
+<text x="556.9" y="332.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.27</text>
 <text x="456.0" y="351.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx512</text>
-<rect x="462" y="340" width="186.8" height="13" rx="2" fill="#5faf5f"/>
-<text x="653.8" y="351.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">5.66</text>
+<rect x="462" y="340" width="171.1" height="13" rx="2" fill="#5faf5f"/>
+<text x="638.1" y="351.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">4.32</text>
 <text x="8.0" y="402.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">emoji (4-byte)</text>
 <line x1="102.0" y1="414" x2="102.0" y2="547" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="102.0" y="561.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
@@ -134,26 +142,26 @@
 <line x1="300.0" y1="414" x2="300.0" y2="547" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="300.0" y="561.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
 <text x="96.0" y="428.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf (C++)</text>
-<rect x="102" y="417" width="187.6" height="13" rx="2" fill="#d78787"/>
-<text x="294.6" y="428.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.79</text>
+<rect x="102" y="417" width="163.3" height="13" rx="2" fill="#d78787"/>
+<text x="270.4" y="428.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.30</text>
 <text x="96.0" y="447.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">simdutf8 + chars</text>
-<rect x="102" y="436" width="102.5" height="13" rx="2" fill="#d7a17f"/>
-<text x="209.5" y="447.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.07</text>
+<rect x="102" y="436" width="84.6" height="13" rx="2" fill="#d7a17f"/>
+<text x="191.6" y="447.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.71</text>
 <text x="96.0" y="466.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">std + chars</text>
-<rect x="102" y="455" width="50.0" height="13" rx="2" fill="#87afaf"/>
-<text x="157.0" y="466.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.01</text>
+<rect x="102" y="455" width="46.5" height="13" rx="2" fill="#87afaf"/>
+<text x="153.5" y="466.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.94</text>
 <text x="96.0" y="485.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">scalar</text>
-<rect x="102" y="474" width="80.2" height="13" rx="2" fill="#8a8a8a"/>
-<text x="187.2" y="485.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.62</text>
+<rect x="102" y="474" width="58.4" height="13" rx="2" fill="#8a8a8a"/>
+<text x="165.4" y="485.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.18</text>
 <text x="96.0" y="504.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">sse4.1</text>
-<rect x="102" y="493" width="58.4" height="13" rx="2" fill="#87af87"/>
-<text x="165.4" y="504.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.18</text>
+<rect x="102" y="493" width="52.0" height="13" rx="2" fill="#87af87"/>
+<text x="159.0" y="504.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.05</text>
 <text x="96.0" y="523.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx2</text>
-<rect x="102" y="512" width="84.1" height="13" rx="2" fill="#5faf87"/>
-<text x="191.1" y="523.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.70</text>
+<rect x="102" y="512" width="71.8" height="13" rx="2" fill="#5faf87"/>
+<text x="178.8" y="523.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.45</text>
 <text x="96.0" y="542.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx512</text>
-<rect x="102" y="531" width="181.7" height="13" rx="2" fill="#5faf5f"/>
-<text x="288.7" y="542.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">3.67</text>
+<rect x="102" y="531" width="146.0" height="13" rx="2" fill="#5faf5f"/>
+<text x="253.0" y="542.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">2.95</text>
 <text x="368.0" y="402.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">dirty: lossy, errors every ~12 B</text>
 <line x1="462.0" y1="414" x2="462.0" y2="490" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="462.0" y="504.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
@@ -164,16 +172,16 @@
 <line x1="660.0" y1="414" x2="660.0" y2="490" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="660.0" y="504.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1.5</text>
 <text x="456.0" y="428.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">scalar</text>
-<rect x="462" y="417" width="126.7" height="13" rx="2" fill="#8a8a8a"/>
-<text x="593.7" y="428.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">0.96</text>
+<rect x="462" y="417" width="150.5" height="13" rx="2" fill="#8a8a8a"/>
+<text x="617.5" y="428.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.14</text>
 <text x="456.0" y="447.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">sse4.1</text>
-<rect x="462" y="436" width="137.3" height="13" rx="2" fill="#87af87"/>
-<text x="604.3" y="447.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.04</text>
+<rect x="462" y="436" width="161.0" height="13" rx="2" fill="#87af87"/>
+<text x="628.0" y="447.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.22</text>
 <text x="456.0" y="466.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx2</text>
-<rect x="462" y="455" width="157.1" height="13" rx="2" fill="#5faf87"/>
-<text x="624.1" y="466.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.19</text>
+<rect x="462" y="455" width="153.1" height="13" rx="2" fill="#5faf87"/>
+<text x="620.1" y="466.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.16</text>
 <text x="456.0" y="485.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="end">avx512</text>
-<rect x="462" y="474" width="142.6" height="13" rx="2" fill="#5faf5f"/>
-<text x="609.6" y="485.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.08</text>
+<rect x="462" y="474" width="133.3" height="13" rx="2" fill="#5faf5f"/>
+<text x="600.3" y="485.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="start">1.01</text>
 <text x="360.0" y="581.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#8a8a8a" text-anchor="middle">GB/s of UTF-8 input, higher is better. Intel Xeon with AVX-512 VBMI2, median of 7.</text>
 </svg>

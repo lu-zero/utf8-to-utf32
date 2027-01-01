@@ -12,8 +12,8 @@
 <line x1="296.0" y1="32" x2="296.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="296.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
 <text x="120.0" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">x86 / AVX-512</text>
-<rect x="126" y="35" width="55.9" height="13" rx="2" fill="#5faf5f"/>
-<text x="186.9" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.32x</text>
+<rect x="126" y="35" width="67.0" height="13" rx="2" fill="#5faf5f"/>
+<text x="198.0" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.58x</text>
 <text x="120.0" y="66.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">aarch64 / NEON</text>
 <rect x="126" y="55" width="75.4" height="13" rx="2" fill="#8a7faf"/>
 <text x="206.4" y="66.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.77x</text>
@@ -29,29 +29,31 @@
 <text x="368.0" y="20.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">Latin (2-byte)</text>
 <line x1="486.0" y1="32" x2="486.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="486.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
-<line x1="528.5" y1="32" x2="528.5" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="528.5" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1</text>
-<line x1="571.0" y1="32" x2="571.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="571.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
-<line x1="613.5" y1="32" x2="613.5" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="613.5" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">3</text>
+<line x1="520.0" y1="32" x2="520.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="520.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1</text>
+<line x1="554.0" y1="32" x2="554.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="554.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
+<line x1="588.0" y1="32" x2="588.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="588.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">3</text>
+<line x1="622.0" y1="32" x2="622.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="622.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
 <line x1="656.0" y1="32" x2="656.0" y2="132" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="656.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
+<text x="656.0" y="146.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">5</text>
 <text x="480.0" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">x86 / AVX-512</text>
-<rect x="486" y="35" width="136.3" height="13" rx="2" fill="#5faf5f"/>
-<text x="627.3" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">3.21x</text>
+<rect x="486" y="35" width="136.8" height="13" rx="2" fill="#5faf5f"/>
+<text x="627.8" y="46.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">4.02x</text>
 <text x="480.0" y="66.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">aarch64 / NEON</text>
-<rect x="486" y="55" width="87.8" height="13" rx="2" fill="#8a7faf"/>
-<text x="578.8" y="66.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.07x</text>
+<rect x="486" y="55" width="70.2" height="13" rx="2" fill="#8a7faf"/>
+<text x="561.2" y="66.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.07x</text>
 <text x="480.0" y="86.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">POWER9 / VSX</text>
-<rect x="486" y="75" width="51.0" height="13" rx="2" fill="#3f8f6f"/>
-<text x="542.0" y="86.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.20x</text>
+<rect x="486" y="75" width="40.8" height="13" rx="2" fill="#3f8f6f"/>
+<text x="531.8" y="86.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.20x</text>
 <text x="480.0" y="106.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">Spacemit X60 / RVV</text>
-<rect x="486" y="95" width="94.4" height="13" rx="2" fill="#8f7f5f"/>
-<text x="585.4" y="106.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.22x</text>
+<rect x="486" y="95" width="75.6" height="13" rx="2" fill="#8f7f5f"/>
+<text x="566.6" y="106.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.22x</text>
 <text x="480.0" y="126.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">wasm / SIMD128</text>
-<rect x="486" y="115" width="44.6" height="13" rx="2" fill="#5f8faf"/>
-<text x="535.6" y="126.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.05x</text>
+<rect x="486" y="115" width="35.7" height="13" rx="2" fill="#5f8faf"/>
+<text x="526.7" y="126.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.05x</text>
 <text x="8.0" y="178.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">CJK (3-byte)</text>
 <line x1="126.0" y1="190" x2="126.0" y2="290" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="126.0" y="304.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
@@ -66,8 +68,8 @@
 <line x1="296.0" y1="190" x2="296.0" y2="290" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="296.0" y="304.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">5</text>
 <text x="120.0" y="204.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">x86 / AVX-512</text>
-<rect x="126" y="193" width="165.2" height="13" rx="2" fill="#5faf5f"/>
-<text x="296.2" y="204.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">4.86x</text>
+<rect x="126" y="193" width="144.4" height="13" rx="2" fill="#5faf5f"/>
+<text x="275.4" y="204.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">4.25x</text>
 <text x="120.0" y="224.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">aarch64 / NEON</text>
 <rect x="126" y="213" width="83.7" height="13" rx="2" fill="#8a7faf"/>
 <text x="214.7" y="224.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.46x</text>
@@ -92,8 +94,8 @@
 <line x1="656.0" y1="190" x2="656.0" y2="290" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="656.0" y="304.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">4</text>
 <text x="480.0" y="204.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">x86 / AVX-512</text>
-<rect x="486" y="193" width="167.0" height="13" rx="2" fill="#5faf5f"/>
-<text x="658.0" y="204.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">3.93x</text>
+<rect x="486" y="193" width="158.3" height="13" rx="2" fill="#5faf5f"/>
+<text x="649.3" y="204.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">3.72x</text>
 <text x="480.0" y="224.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">aarch64 / NEON</text>
 <rect x="486" y="213" width="96.9" height="13" rx="2" fill="#8a7faf"/>
 <text x="587.9" y="224.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.28x</text>
@@ -109,31 +111,27 @@
 <text x="8.0" y="336.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">emoji (4-byte)</text>
 <line x1="126.0" y1="348" x2="126.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="126.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
-<line x1="160.0" y1="348" x2="160.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="160.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0.5</text>
-<line x1="194.0" y1="348" x2="194.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="194.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1</text>
-<line x1="228.0" y1="348" x2="228.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="228.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1.5</text>
-<line x1="262.0" y1="348" x2="262.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="262.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
+<line x1="182.7" y1="348" x2="182.7" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="182.7" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1</text>
+<line x1="239.3" y1="348" x2="239.3" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
+<text x="239.3" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2</text>
 <line x1="296.0" y1="348" x2="296.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
-<text x="296.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">2.5</text>
+<text x="296.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">3</text>
 <text x="120.0" y="362.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">x86 / AVX-512</text>
-<rect x="126" y="351" width="154.0" height="13" rx="2" fill="#5faf5f"/>
-<text x="285.0" y="362.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.27x</text>
+<rect x="126" y="351" width="141.7" height="13" rx="2" fill="#5faf5f"/>
+<text x="272.7" y="362.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.50x</text>
 <text x="120.0" y="382.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">aarch64 / NEON</text>
-<rect x="126" y="371" width="97.9" height="13" rx="2" fill="#8a7faf"/>
-<text x="228.9" y="382.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.44x</text>
+<rect x="126" y="371" width="81.6" height="13" rx="2" fill="#8a7faf"/>
+<text x="212.6" y="382.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.44x</text>
 <text x="120.0" y="402.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">POWER9 / VSX</text>
-<rect x="126" y="391" width="109.2" height="13" rx="2" fill="#3f8f6f"/>
-<text x="240.2" y="402.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.61x</text>
+<rect x="126" y="391" width="91.0" height="13" rx="2" fill="#3f8f6f"/>
+<text x="222.0" y="402.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.61x</text>
 <text x="120.0" y="422.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">Spacemit X60 / RVV</text>
-<rect x="126" y="411" width="143.6" height="13" rx="2" fill="#8f7f5f"/>
-<text x="274.6" y="422.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.11x</text>
+<rect x="126" y="411" width="119.6" height="13" rx="2" fill="#8f7f5f"/>
+<text x="250.6" y="422.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">2.11x</text>
 <text x="120.0" y="442.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">wasm / SIMD128</text>
-<rect x="126" y="431" width="55.4" height="13" rx="2" fill="#5f8faf"/>
-<text x="186.4" y="442.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">0.81x</text>
+<rect x="126" y="431" width="46.1" height="13" rx="2" fill="#5f8faf"/>
+<text x="177.1" y="442.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">0.81x</text>
 <text x="368.0" y="336.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#5fafaf" text-anchor="start" font-weight="600">dirty: lossy, errors every ~12 B</text>
 <line x1="486.0" y1="348" x2="486.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="486.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">0</text>
@@ -144,8 +142,8 @@
 <line x1="656.0" y1="348" x2="656.0" y2="448" stroke="#8a8a8a" stroke-opacity="0.35" stroke-width="1"/>
 <text x="656.0" y="462.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">1.5</text>
 <text x="480.0" y="362.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">x86 / AVX-512</text>
-<rect x="486" y="351" width="127.5" height="13" rx="2" fill="#5faf5f"/>
-<text x="618.5" y="362.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">1.13x</text>
+<rect x="486" y="351" width="100.4" height="13" rx="2" fill="#5faf5f"/>
+<text x="591.4" y="362.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">0.89x</text>
 <text x="480.0" y="382.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="end">aarch64 / NEON</text>
 <rect x="486" y="371" width="105.6" height="13" rx="2" fill="#8a7faf"/>
 <text x="596.6" y="382.0" font-family="ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start">0.93x</text>
