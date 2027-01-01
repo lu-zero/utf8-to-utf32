@@ -37,6 +37,8 @@ def parse(path):
     cols, rows = None, {}
     for line in open(path):
         if not line.startswith("|"):
+            if rows:
+                break
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if cols is None:
