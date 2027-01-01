@@ -92,7 +92,8 @@ def main():
             f'fill="{fill}" text-anchor="{anchor}"{w}>{esc(s)}</text>'
         )
 
-    PW, PX, LABEL, BARW, ROW, BAR = 350, 8, 118, 170, 20, 13
+    W = 920
+    PW, PX, LABEL, BARW, ROW, BAR = 440, 8, 118, 170, 20, 13
     PITCH = 26 + ROW * len(ARCHES) + 32
     for pi, col in enumerate(COLS):
         gx = PX + (pi % 2) * (PW + 10)
@@ -119,18 +120,22 @@ def main():
             text(x0 + w + 5, ry + BAR - 2, f"{v:.2f} ({level} vs {ref})", size=9)
     H = 6 + ((len(COLS) + 1) // 2) * PITCH + 2
     text(
-        360, H,
-        "Our best SIMD level over the fastest other implementation on the same machine; "
+        W / 2, H,
+        "Our best SIMD level over the fastest other implementation on the same machine;",
+        "middle", size=10,
+    )
+    text(
+        W / 2, H + 13,
         "both are named after each ratio (utf8_chunks only for dirty input). "
         "One machine per architecture; ratios only. median of 7.",
         "middle", size=10,
     )
-    H += 10
+    H += 25
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="{round(H * 1024 / 720)}" '
-        f'viewBox="0 0 720 {H}" role="img" aria-label="Our SIMD throughput over the fastest other implementation, '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="{round(H * 1024 / W)}" '
+        f'viewBox="0 0 {W} {H}" role="img" aria-label="Our SIMD throughput over the fastest other implementation, '
         f'by input type and architecture.">\n'
-        f'<rect width="720" height="{H}" fill="none"/>\n' + "\n".join(out) + "\n</svg>\n"
+        f'<rect width="{W}" height="{H}" fill="none"/>\n' + "\n".join(out) + "\n</svg>\n"
     )
     with open("docs/performance-competitors.svg", "w") as f:
         f.write(svg)
