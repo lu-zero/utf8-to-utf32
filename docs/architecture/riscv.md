@@ -130,6 +130,21 @@ works at `e32, m4` with non-overlapping registers (the ASCII path uses it), but
 `vcompress.vm` at m4 needs a mask group that overlaps the data group on this
 CPU and traps, so decode stays at m2.
 
+The hot loop's 3-byte path (`Ldecode_3byte` in the `global_asm!`) assembles
+code points with a masked `vwaddu.wv` whose masked-off lanes hold ASCII code
+points already computed by `vwmulu.vv`. The `vsetvli` before it therefore uses
+`ta, mu` (mask undisturbed): under `ta, ma`, RVV 1.0 permits vma=1 hardware to
+overwrite those lanes with all-1s, corrupting ASCII output (issue #4,
+demonstrated on QEMU with `rvv_ma_all_1s=true`; the X60 does not exhibit it).
+That was the only masked write with live inactive lanes in `src/riscv64.rs`;
+the other `ta, ma` sites govern unmasked ops, fully-defined `vmerge.vvm`
+lanes, or `vcompress.vm` tails that are never read. Verified on f3_4
+(2027-01-01) with the fix folded in: full suite green (conformance 7/7,
+exhaustive 2/2, doctests 3/3) under `MALLOC_CHECK_=3`, and an ABBA×2 bench
+A/B against the pre-fix tree shows every RVV row identical within noise
+(rvv slice fn cjk 0.195–0.197 GB/s on both sides), so mask-undisturbed is
+perf-neutral on the X60. Fix by carlosqwqqwq (PR #5).
+
 ## Error-dense input
 
 `ERR_STRETCH` scalar bytes are decoded after a failing block, doubled for each
